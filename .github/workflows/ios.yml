@@ -58,6 +58,9 @@ jobs:
           # The icon must be compiled into the app, or the home screen shows a blank tile.
           plutil -p build/dd/Build/Products/Release-iphoneos/Twinkle.app/Info.plist | grep -q '"AppIcon"' \
             || { echo "AppIcon missing from the built app"; exit 1; }
+          # Arabic permission prompts (camera, local network, photos).
+          test -f build/dd/Build/Products/Release-iphoneos/Twinkle.app/ar.lproj/InfoPlist.strings \
+            || { echo "ar.lproj/InfoPlist.strings missing from the built app"; exit 1; }
           mkdir -p build/ipa/Payload
           cp -R build/dd/Build/Products/Release-iphoneos/Twinkle.app build/ipa/Payload/
           (cd build/ipa && zip -qry ../Twinkle-unsigned.ipa Payload)
@@ -75,3 +78,79 @@ jobs:
           name: test-results-${{ github.run_number }}
           path: ios/build/TestResults.xcresult
           if-no-files-found: ignore
+
+  # Signed App Store build, uploaded to TestFlight. Runs only when started by hand
+  # (Actions → iOS → Run workflow) and only once the four secrets below exist;
+  # see ios/README.md for how to create them.
+  testflight:
+    needs: build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        id: gate
+        run: |
+          missing=""
+          for name in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::TestFlight skipped, missing secrets:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate Xcode project
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Archive (signed)
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          xcodebuild archive \
+            -project Twinkle.xcodeproj -scheme Twinkle -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/Twinkle.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }}
+
+      - name: Upload to TestFlight
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          cp ci/ExportOptions.plist build/ExportOptions.plist
+          plutil -replace teamID -string "$APPLE_TEAM_ID" build/ExportOptions.plist
+          xcodebuild -exportArchive \
+            -archivePath build/Twinkle.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Uploaded build ${{ github.run_number }} to App Store Connect."
+
+      - name: Remove key
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

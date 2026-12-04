@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Twinkle";
+"NSLocalNetworkUsageDescription" = "يستخدم Twinkle الشبكة المحلية لإرسال الملفات إلى أجهزة الآيفون القريبة وإلى الكمبيوتر.";
+"NSCameraUsageDescription" = "يستخدم Twinkle الكاميرا لمسح كود الاقتران.";
+"NSPhotoLibraryAddUsageDescription" = "يحفظ Twinkle الصور والفيديو المستلمة في مكتبة الصور.";

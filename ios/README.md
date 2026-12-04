@@ -22,7 +22,29 @@ The Xcode project is generated from [`project.yml`](project.yml) by [XcodeGen](h
 
 </div>
 
-With a free Apple ID the install expires after 7 days (re-install to renew). TestFlight and the App Store need the paid Apple Developer Program, plus signing certificates stored as repository secrets; that step is not set up yet.
+With a free Apple ID the install expires after 7 days (re-install to renew).
+
+## TestFlight / App Store (paid Apple Developer account)
+
+The `testflight` job in `.github/workflows/ios.yml` archives a signed build and uploads it to App Store Connect. Signing is managed by Apple through an App Store Connect API key, so no certificates or profiles are stored in the repository. The job runs only when started by hand and skips itself while any secret is missing.
+
+<div dir="rtl">
+
+1. **Team ID**: من [developer.apple.com/account](https://developer.apple.com/account) › Membership details، انسخ Team ID (10 أحرف).
+2. **معرّف التطبيق**: من Certificates, Identifiers & Profiles › Identifiers › + › App IDs، سجّل `app.twinkle`. إذا كان محجوزًا اختر معرّفًا آخر (مثل `app.kafala.twinkle`) وعدّل `PRODUCT_BUNDLE_IDENTIFIER` في `ios/project.yml`.
+3. **سجل التطبيق**: من [App Store Connect](https://appstoreconnect.apple.com) › Apps › + › New App: المنصة iOS، الاسم Twinkle، اللغة الأساسية، ونفس المعرّف، وSKU أي نص (مثل `twinkle-ios`).
+4. **مفتاح API**: App Store Connect › Users and Access › Integrations › App Store Connect API › Team Keys › +، بصلاحية **Admin**. انسخ Key ID وIssuer ID، ونزّل ملف `AuthKey_XXXX.p8` (يُنزَّل مرة واحدة فقط، احفظه في مكان آمن).
+5. **أسرار GitHub**: في المستودع › Settings › Secrets and variables › Actions › New repository secret، أضف:
+   - `APPLE_TEAM_ID` = Team ID
+   - `ASC_KEY_ID` = Key ID
+   - `ASC_ISSUER_ID` = Issuer ID
+   - `ASC_KEY_P8` = محتوى ملف `.p8` كاملًا (افتحه بالمفكرة وانسخ كل الأسطر، بما فيها BEGIN وEND)
+6. **التشغيل**: Actions › iOS › Run workflow على الفرع المطلوب. بعد نجاح مهمة `testflight` تظهر النسخة في App Store Connect › TestFlight خلال دقائق (بعد المعالجة).
+7. عند أول نسخة يسأل App Store Connect عن **التشفير (Export Compliance)**. التطبيق يستخدم TLS وتشفير AES المضمّنين في iOS فقط؛ الإجابة قرارك أنت.
+
+</div>
+
+The version shown in the store is `MARKETING_VERSION` in `project.yml`; the build number is the workflow run number, so every upload is unique.
 
 ## Layout
 

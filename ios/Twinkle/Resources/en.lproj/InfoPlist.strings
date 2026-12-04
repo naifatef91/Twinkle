@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Twinkle";
+"NSLocalNetworkUsageDescription" = "Twinkle uses the local network to send files to nearby iPhones and to your computer.";
+"NSCameraUsageDescription" = "Twinkle uses the camera to scan the pairing QR code.";
+"NSPhotoLibraryAddUsageDescription" = "Twinkle saves received photos and videos to your library.";
