@@ -299,11 +299,9 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                 }
             }
 
-            // Play in-app updates exist only in the Play build; the direct APK is updated by installing a newer APK.
-            if (BuildConfig.PLAY_UPDATES) {
-                item { SectionHeader(stringResource(R.string.upd_section)) }
-                item { UpdateCard() }
-            }
+            // Play build: updates through Google Play. Website build: through the website's version.json.
+            item { SectionHeader(stringResource(R.string.upd_section)) }
+            item { UpdateCard() }
 
             item { SectionHeader(stringResource(R.string.settings_about_section)) }
             item {

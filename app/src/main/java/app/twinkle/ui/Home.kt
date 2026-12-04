@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,6 +90,9 @@ fun HomeScreen(
             Text(stringResource(R.string.home_headline), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
             TwinkleChip(stringResource(R.string.home_secure), ChipTone.Ok, leading = TwinkleIcons.Check, modifier = Modifier.padding(bottom = 6.dp))
         }
+
+        LaunchedEffect(Unit) { app.twinkle.update.AppUpdater.checkIfDue(ctx) }
+        UpdateBanner(Modifier.padding(top = 14.dp))
 
         val running = state as? TransferState.Running
         if (running != null) {

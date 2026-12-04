@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Website build: same keys as main, without "Google Play". -->
+<resources>
+    <string name="upd_idle">الإصدار %1$s · اضغط «تحقق» للبحث عن تحديث</string>
+    <string name="upd_checking">جارٍ البحث عن تحديث…</string>
+    <string name="upd_available">يتوفر إصدار أحدث</string>
+    <string name="upd_downloaded">اكتمل التنزيل وتم التحقق منه. اضغط «ثبّت»</string>
+    <string name="upd_install">ثبّت</string>
+</resources>

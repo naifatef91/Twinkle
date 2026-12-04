@@ -13,4 +13,7 @@
     <string name="upd_check">تحقق</string>
     <string name="upd_update">حدّث</string>
     <string name="upd_install">أعد التشغيل</string>
+    <string name="upd_banner_title">يتوفر تحديث لـ Twinkle</string>
+    <string name="upd_banner_version">الإصدار %1$s</string>
+    <string name="upd_later">لاحقاً</string>
 </resources>

@@ -1,3 +1,5 @@
+import java.io.File
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -13,6 +15,9 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 val hasUploadKey = keystoreProps.getProperty("storeFile") != null
+
+// Where the website build is published. Override with -PupdateSite=https://… if the site moves.
+val updateSite = (project.findProperty("updateSite") ?: "https://twinkle.msnit-international.com").toString().trimEnd('/')
 
 android {
     namespace = "app.twinkle"
@@ -37,12 +42,15 @@ android {
         create("play") {
             dimension = "store"
             buildConfigField("boolean", "PLAY_UPDATES", "true")
+            buildConfigField("String", "UPDATE_MANIFEST_URL", "\"\"")
         }
         create("direct") {
             dimension = "store"
             applicationIdSuffix = ".direct"
             versionNameSuffix = "-direct"
             buildConfigField("boolean", "PLAY_UPDATES", "false")
+            // The website build looks here for new versions (see UpdateManifest); upload version.json there.
+            buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$updateSite/version.json\"")
         }
     }
 
@@ -106,4 +114,38 @@ dependencies {
     "playImplementation"(libs.play.app.update)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+}
+
+// Website release: builds the direct APK, names it Twinkle-<version>-direct.apk in dist/, and writes dist/version.json
+// with its SHA-256. Upload both: version.json to $updateSite/version.json, the APK to $updateSite/downloads/.
+// Release notes: -PupdateNotesAr="…" -PupdateNotesEn="…"
+val directVersionName = android.defaultConfig.versionName!!
+val directVersionCode = android.defaultConfig.versionCode!!
+val updateNotesAr = (project.findProperty("updateNotesAr") ?: "").toString()
+val updateNotesEn = (project.findProperty("updateNotesEn") ?: "").toString()
+tasks.register("directUpdateManifest") {
+    group = "distribution"
+    description = "Builds the website APK and writes dist/version.json for the in-app update check."
+    dependsOn("assembleDirectRelease")
+    val outDir = rootProject.layout.projectDirectory.dir("dist").asFile
+    val apkDir = layout.buildDirectory.dir("outputs/apk/direct/release")
+    doLast {
+        val apk = apkDir.get().asFile.listFiles { f -> f.name.endsWith(".apk") }?.singleOrNull()
+            ?: error("expected one APK in ${apkDir.get().asFile}")
+        val name = "Twinkle-$directVersionName-direct.apk"
+        outDir.mkdirs()
+        val target = File(outDir, name)
+        apk.copyTo(target, overwrite = true)
+        val sha = MessageDigest.getInstance("SHA-256").digest(target.readBytes()).joinToString("") { "%02x".format(it) }
+        val manifest = linkedMapOf(
+            "versionCode" to directVersionCode,
+            "versionName" to directVersionName,
+            "apk" to "$updateSite/downloads/$name",
+            "sha256" to sha,
+            "page" to "$updateSite/ar/download",
+            "notes" to linkedMapOf("ar" to updateNotesAr, "en" to updateNotesEn),
+        )
+        File(outDir, "version.json").writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(manifest)) + System.lineSeparator())
+        logger.lifecycle("Wrote ${target.name} and version.json to $outDir")
+    }
 }
