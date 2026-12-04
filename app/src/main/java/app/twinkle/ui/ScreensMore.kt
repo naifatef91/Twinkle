@@ -349,7 +349,8 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             }
             item {
                 Text(
-                    stringResource(R.string.settings_about),
+                    // The real version (the string resource said 0.1.0 whatever was installed).
+                    "Twinkle ${BuildConfig.VERSION_NAME}",
                     style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                 )

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">Passer</string>
+    <string name="ob_next">Suivant</string>
+    <string name="ob_start">Commencer</string>
+    <string name="ob1_title">Envoyez n’importe quel fichier, en un éclair</string>
+    <string name="ob1_body">Transférez photos, vidéos et fichiers volumineux entre téléphones, directement en Wi-Fi, sans Internet et sans consommer de données.</string>
+    <string name="ob2_title">Sécurisé et chiffré</string>
+    <string name="ob2_body">Chaque transfert est chiffré et les fichiers ne sont acceptés qu’avec votre accord. Faites confiance à un appareil que vous connaissez pour accepter automatiquement ses envois.</string>
+    <string name="ob3_title">Mode ordinateur</string>
+    <string name="ob3_body">Transférez des fichiers depuis et vers le navigateur d’un ordinateur, sans rien installer, en Wi-Fi ou par câble USB.</string>
+    <string name="ob4_title">Seulement quelques autorisations</string>
+    <string name="ob4_body">Nous vous demanderons ensuite uniquement l’accès aux appareils à proximité et aux notifications, pour trouver les téléphones autour de vous et afficher la progression. Nous ne collectons aucune donnée vous concernant.</string>
+</resources>

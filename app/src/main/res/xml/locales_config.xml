@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Languages the app ships, so Android 13+ lists Twinkle under Settings › System › Languages › App languages and
+  people can run it in one of them whatever the phone's language. Arabic is the default (values/).
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="ar" />
+    <locale android:name="en" />
+    <locale android:name="fr" />
+</locale-config>

@@ -128,6 +128,7 @@ val notesFromFile: Map<String, String> =
     if (notesFile.isFile) (groovy.json.JsonSlurper().parse(notesFile, "UTF-8") as Map<String, Any?>).mapValues { it.value?.toString() ?: "" } else emptyMap()
 val updateNotesAr = (project.findProperty("updateNotesAr") ?: notesFromFile["ar"] ?: "").toString()
 val updateNotesEn = (project.findProperty("updateNotesEn") ?: notesFromFile["en"] ?: "").toString()
+val updateNotesFr = (project.findProperty("updateNotesFr") ?: notesFromFile["fr"] ?: "").toString()
 tasks.register("directUpdateManifest") {
     group = "distribution"
     description = "Builds the website APK and writes dist/version.json for the in-app update check."
@@ -148,7 +149,7 @@ tasks.register("directUpdateManifest") {
             "apk" to "$updateSite/downloads/$name",
             "sha256" to sha,
             "page" to "$updateSite/ar/download",
-            "notes" to linkedMapOf("ar" to updateNotesAr, "en" to updateNotesEn),
+            "notes" to linkedMapOf("ar" to updateNotesAr, "en" to updateNotesEn, "fr" to updateNotesFr),
         )
         // Arabic written as is (not \u escapes), so the file stays readable and editable.
         val gen = groovy.json.JsonGenerator.Options().disableUnicodeEscaping().build()

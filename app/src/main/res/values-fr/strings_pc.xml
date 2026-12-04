@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_starting">Création du réseau et démarrage du serveur…</string>
+    <string name="pc_failed">Impossible de démarrer le Mode ordinateur : %1$s</string>
+    <string name="pc_retry">Réessayer</string>
+
+    <string name="pc_step1">1. Connectez l’ordinateur au Wi-Fi</string>
+    <string name="pc_connected">Ordinateur connecté · %1$s</string>
+    <string name="pc_connected_hint">Le transfert fonctionne dans les deux sens : partagez des fichiers d’ici, ou déposez-les sur la page du navigateur</string>
+    <string name="pc_waiting">En attente de l’ordinateur…</string>
+    <string name="pc_waiting_hint">Rejoignez le réseau ci-dessous sur l’ordinateur, puis ouvrez le lien dans un navigateur</string>
+    <string name="pc_received_title">Reçus de l’ordinateur : %1$d fichiers</string>
+    <string name="pc_received_hint">Enregistrés dans Download/Twinkle</string>
+    <string name="pc_usb_title">Par câble USB-C</string>
+    <string name="pc_usb_open_settings">Ouvrir les paramètres du partage de connexion</string>
+    <string name="pc_use_5ghz">Utiliser le 5GHz</string>
+    <string name="pc_use_5ghz_hint">Plus rapide, mais certains ordinateurs ne voient pas les réseaux 5GHz. Laissez désactivé si le réseau n’apparaît pas.</string>
+    <string name="pc_change_password">Changer le mot de passe</string>
+    <string name="pc_password_rule">8 à 63 lettres latines ou chiffres</string>
+    <string name="pc_step1_hint">Choisissez ce réseau dans la liste Wi-Fi de l’ordinateur et saisissez le mot de passe. Le réseau et le mot de passe restent les mêmes : l’ordinateur s’en souviendra la prochaine fois.</string>
+    <string name="pc_ssid">Nom du réseau</string>
+    <string name="pc_password">Mot de passe</string>
+    <string name="pc_copy">Copier</string>
+    <string name="pc_copied">Copié</string>
+
+    <string name="pc_step2">2. Ouvrez dans le navigateur</string>
+    <string name="pc_step2_hint">Saisissez cette adresse dans Chrome, Edge ou Safari, ou scannez le code</string>
+
+    <string name="pc_stats_served">Envoyés à l’ordinateur</string>
+    <string name="pc_stats_received">Reçus de l’ordinateur</string>
+    <string name="pc_stats_client">Dernier appareil</string>
+    <string name="pc_stats_none">Personne n’est encore connecté</string>
+
+    <string name="pc_share">Partager des fichiers</string>
+    <string name="pc_share_count">Partager des fichiers (%1$d)</string>
+    <string name="pc_shared_hint">Les fichiers choisis ici apparaissent dans le navigateur de l’ordinateur, prêts à être téléchargés</string>
+    <string name="pc_stop">Arrêter et revenir</string>
+    <string name="pc_usb_ready_hint">Partage de connexion USB détecté. Ouvrez ce lien dans le navigateur de l’ordinateur ou scannez le code, sans Wi-Fi</string>
+    <string name="pc_usb_step_cable">Reliez le téléphone à l’ordinateur avec un câble USB-C qui transmet les données</string>
+    <string name="pc_usb_step_mode">Faites glisser le volet des notifications, touchez la notification USB et choisissez Transfert de fichiers</string>
+    <string name="pc_usb_step_tether">Ouvrez les paramètres du partage de connexion et activez le Partage de connexion USB</string>
+    <string name="pc_usb_state_none">Aucun câble détecté pour l’instant</string>
+    <string name="pc_usb_state_cable">Câble connecté. Choisissez le mode Transfert de fichiers, puis activez le Partage de connexion USB ; sur certains téléphones, l’interrupteur reste grisé jusque-là</string>
+    <string name="pc_usb_state_files">Câble connecté en mode Transfert de fichiers. Activez maintenant le Partage de connexion USB dans les paramètres du partage de connexion</string>
+    <string name="pc_usb_state_starting">En attente d’une adresse réseau pour l’ordinateur…</string>
+    <string name="pc_usb_windows">Sous Windows 11 (24H2 ou ultérieur), la connexion apparaît automatiquement avec un pilote NCM. Si elle n’apparaît pas après quelques secondes, rebranchez le câble.</string>
+    <string name="pc_usb_settings_failed">Impossible d’ouvrir automatiquement les paramètres du partage de connexion ; ouvrez-les depuis les paramètres du téléphone</string>
+    <string name="pc_tab_wifi">Par Wi-Fi</string>
+    <string name="pc_options">Options réseau</string>
+    <string name="pc_activity">Activité</string>
+    <string name="pc_tab_lan">Même réseau</string>
+    <string name="pc_lan_none">Le téléphone n’est connecté à aucun réseau Wi-Fi. Rejoignez le réseau du routeur auquel l’ordinateur est connecté.</string>
+    <string name="pc_lan_pin">Code d’accès</string>
+    <string name="pc_lan_new_pin">Nouveau code</string>
+    <string name="pc_lan_qr_hint">Scannez avec l’appareil photo d’un autre appareil pour vous connecter directement.</string>
+    <string name="pc_lan_isolation">Si la page ne s’ouvre pas, le réseau empêche peut-être les appareils de communiquer entre eux (Wi-Fi invité ou public). Utilisez plutôt le Wi-Fi Direct ou le câble.</string>
+    <string name="pc_title_wifi">Ordinateur par Wi-Fi</string>
+    <string name="pc_title_lan">Ordinateur sur le même réseau</string>
+    <string name="pc_title_usb">Ordinateur par USB-C</string>
+    <string name="pc_starting_server">Démarrage du serveur…</string>
+    <string name="pc_open_browser">Ouvrir dans le navigateur</string>
+    <string name="pc_address">Adresse</string>
+    <string name="pc_step_join">Rejoignez ce réseau</string>
+    <string name="pc_step_open">Ouvrez l’adresse dans un navigateur</string>
+    <string name="pc_qr_hint">Ou scannez le code avec un appareil photo</string>
+    <string name="pc_wait_short">En attente de l’ordinateur</string>
+    <string name="pc_stat_sent">Envoyés</string>
+    <string name="pc_stat_received">Reçus</string>
+    <string name="pc_stop_short">Arrêter</string>
+    <string name="pc_done">Terminé</string>
+    <string name="pc_step_pin">Saisissez le code d’accès</string>
+    <string name="pc_lan_qr_hint2">Ou scannez le code avec un appareil photo pour vous connecter directement</string>
+    <string name="pc_usb_s1">Branchez le câble sur l’ordinateur</string>
+    <string name="pc_usb_s2">Choisissez « Transfert de fichiers » dans la notification USB</string>
+    <string name="pc_usb_s3">Activez « Partage de connexion USB »</string>
+    <string name="pc_wifi_off_body">Le téléphone crée un réseau Wi-Fi que l’ordinateur peut rejoindre. Aucune connexion Internet requise.</string>
+</resources>

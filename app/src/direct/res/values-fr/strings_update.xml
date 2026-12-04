@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Website build: same keys as main, without "Google Play". -->
+<resources>
+    <string name="upd_idle">Version %1$s · Touchez « Vérifier » pour rechercher une mise à jour</string>
+    <string name="upd_checking">Recherche d’une mise à jour…</string>
+    <string name="upd_available">Une nouvelle version est disponible</string>
+    <string name="upd_downloaded">Téléchargée et vérifiée. Touchez « Installer »</string>
+    <string name="upd_install">Installer</string>
+</resources>

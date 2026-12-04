@@ -217,6 +217,5 @@
     <string name="err_join">تعذّر الاتصال بشبكة الهاتف الآخر. قرّب الهاتفين من بعضهما وحاول مرة أخرى.</string>
     <string name="err_unreachable">لم يستجب الهاتف الآخر. تأكد أن صفحة الاستلام ما زالت مفتوحة عليه.</string>
     <string name="err_lost">انقطع الاتصال بالهاتف الآخر أثناء النقل.</string>
-    <string name="err_generic">حدث خطأ غير متوقع.
-%1$s</string>
+    <string name="err_generic">حدث خطأ غير متوقع.\n%1$s</string>
 </resources>
