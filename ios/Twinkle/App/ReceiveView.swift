@@ -37,6 +37,16 @@ struct ReceiveView: View {
                 KeepOpenNote()
             }
             .padding()
+            .alert(
+                Text("receive.pair.title"),
+                isPresented: Binding(get: { model.pairRequest != nil }, set: { _ in }),
+                presenting: model.pairRequest
+            ) { _ in
+                Button("receive.accept") { model.answerPair(true) }
+                Button("receive.decline", role: .cancel) { model.answerPair(false) }
+            } message: { request in
+                Text("receive.pair.message \(request.peer) \(request.code)")
+            }
         }
         .navigationTitle("receive.title")
         .navigationBarTitleDisplayMode(.inline)
@@ -66,6 +76,10 @@ struct ReceiveView: View {
                     .padding(16)
                     .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
                 Text("receive.qr.hint")
+                    .multilineTextAlignment(.center)
+                Text("receive.nearby.hint")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 Text("receive.name \(DeviceName.current)")
                     .font(.footnote)

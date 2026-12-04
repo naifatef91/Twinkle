@@ -40,6 +40,7 @@ targets:
       properties:
         NSBonjourServices:
           - _twinkle._tcp
+          - _twinkle-pair._tcp
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         UIFileSharingEnabled: true

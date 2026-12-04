@@ -69,3 +69,15 @@
 "pc.shared.empty" = "Add files to show them on the browser page. Files uploaded from the computer go to the Twinkle folder in the Files app.";
 "pc.served %@" = "%@ downloaded so far";
 "pc.uploaded.title" = "Received from the computer";
+
+"receive.nearby.hint" = "Or pick this device in the Nearby list on the sending iPhone.";
+"receive.pair.title" = "Connection request";
+"receive.pair.message %@ %@" = "“%1$@” wants to send you files. Make sure its screen shows the code %2$@ before accepting.";
+"send.nearby.title" = "Nearby";
+"send.nearby.empty" = "Open Receive on the other iPhone to see it here.";
+"send.pair.code" = "Confirmation code";
+"send.pair.hint" = "Make sure the other device shows the same code, then tap Accept there.";
+"send.folder.detail %lld %@" = "%1$lld files · %2$@";
+"send.folder.empty" = "The folder is empty.";
+"send.folder.too.many %lld" = "Up to %lld files at a time. Choose a smaller folder.";
+"send.error.busy" = "The other device is busy with another request. Try again in a moment.";

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SendView: View {
     @StateObject private var model = SendModel()
+    @StateObject private var nearby = NearbyBrowser()
     @State private var photoSelection: [PhotosPickerItem] = []
     @State private var showFiles = false
     @State private var showScanner = false
@@ -13,6 +14,8 @@ struct SendView: View {
                 switch model.phase {
                 case .picking:
                     pickingSection
+                case .pairing(let code):
+                    pairingSection(code)
                 case .preparing:
                     ProgressView("send.preparing").padding(.top, 60)
                 case .connecting:
@@ -35,7 +38,7 @@ struct SendView: View {
         }
         .navigationTitle("send.title")
         .navigationBarTitleDisplayMode(.inline)
-        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
+        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item, .folder], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { model.addFiles(urls) }
         }
         .onChange(of: photoSelection) { selection in
@@ -51,7 +54,11 @@ struct SendView: View {
                 model.send(to: info)
             }
         }
-        .onDisappear { model.cancel() }
+        .onAppear { nearby.start() }
+        .onDisappear {
+            model.cancel()
+            nearby.stop()
+        }
     }
 
     private var pickingSection: some View {
@@ -75,13 +82,39 @@ struct SendView: View {
                 ProgressView("send.importing")
             }
 
+            if let notice = model.notice {
+                Text(notice)
+                    .font(.callout)
+                    .foregroundStyle(.orange)
+            }
+
             if model.items.isEmpty {
                 Text("send.empty")
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 40)
             } else {
                 VStack(spacing: 10) {
-                    ForEach(model.items) { item in
+                    ForEach(model.folders) { folder in
+                        HStack {
+                            Image(systemName: "folder.fill")
+                                .foregroundStyle(.tint)
+                            VStack(alignment: .leading) {
+                                Text(folder.name).lineLimit(1)
+                                Text("send.folder.detail \(folder.count) \(Format.bytes(folder.size))")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button(role: .destructive) {
+                                model.removeFolder(folder)
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .accessibilityLabel(Text("common.remove"))
+                        }
+                    }
+                    ForEach(model.looseItems) { item in
                         HStack {
                             FileRow(name: item.name, size: item.size)
                             Button(role: .destructive) {
@@ -109,7 +142,64 @@ struct SendView: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(model.items.isEmpty || model.importing)
+
+            nearbySection
         }
+    }
+
+    private var nearbySection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("send.nearby.title")
+                    .font(.headline)
+                Spacer()
+                ProgressView()
+            }
+            if nearby.peers.isEmpty {
+                Text("send.nearby.empty")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(nearby.peers) { peer in
+                Button {
+                    model.send(to: peer)
+                } label: {
+                    HStack {
+                        Image(systemName: "iphone")
+                        Text(peer.name)
+                            .lineLimit(1)
+                        Spacer()
+                        Image(systemName: "chevron.forward")
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(minHeight: 44)
+                }
+                .disabled(model.items.isEmpty || model.importing)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func pairingSection(_ code: String?) -> some View {
+        VStack(spacing: 16) {
+            if let code {
+                Text("send.pair.code")
+                    .font(.headline)
+                Text(verbatim: code)
+                    .font(.system(size: 56, weight: .bold, design: .rounded).monospacedDigit())
+                    .environment(\.layoutDirection, .leftToRight)
+                Text("send.pair.hint")
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+            } else {
+                ProgressView("send.connecting")
+            }
+            Button("common.cancel", role: .cancel) { model.cancel() }
+                .buttonStyle(.bordered)
+        }
+        .padding(.top, 40)
     }
 
     private var doneSection: some View {

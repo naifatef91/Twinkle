@@ -4,21 +4,34 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// A file picked for sending. Files from the Files app stay where they are (security-scoped);
-/// photos and videos are exported to a temporary folder first.
+/// photos and videos are exported to a temporary folder first. Files that came from a picked
+/// folder share a `group` and carry the folder path they land in on the receiver.
 struct PickedItem: Identifiable, Sendable {
     let id = UUID()
     let url: URL
     let size: Int64
     let scoped: Bool
+    var path: String = ""
+    var group: UUID?
 
     var name: String { url.lastPathComponent }
 }
 
-/// Send screen state: the picked files, then one session to the scanned receiver.
+/// One picked folder, shown as a single row.
+struct PickedFolder: Identifiable {
+    let id: UUID
+    let name: String
+    let count: Int
+    let size: Int64
+}
+
+/// Send screen state: the picked files, then one session to the chosen receiver.
 @MainActor
 final class SendModel: ObservableObject {
     enum Phase: Equatable {
         case picking
+        /// Waiting for the receiver to approve; the confirmation code once both keys are exchanged.
+        case pairing(String?)
         case preparing
         case connecting
         case transferring
@@ -32,20 +45,63 @@ final class SendModel: ObservableObject {
     @Published private(set) var peer = ""
     @Published private(set) var result: SenderResult?
     @Published private(set) var importing = false
+    @Published private(set) var notice: String?
 
     private var task: Task<Void, Never>?
+    /// Security-scoped folders, released when their files are removed.
+    private var folderScopes: [UUID: URL] = [:]
 
     var totalBytes: Int64 { items.reduce(0) { $0 + $1.size } }
 
+    /// Loose files, one row each.
+    var looseItems: [PickedItem] { items.filter { $0.group == nil } }
+
+    /// Picked folders, one row each.
+    var folders: [PickedFolder] {
+        var order: [UUID] = []
+        var byGroup: [UUID: (name: String, count: Int, size: Int64)] = [:]
+        for item in items {
+            guard let g = item.group else { continue }
+            if byGroup[g] == nil {
+                order.append(g)
+                byGroup[g] = (item.path.split(separator: "/").first.map(String.init) ?? item.path, 0, 0)
+            }
+            byGroup[g]!.count += 1
+            byGroup[g]!.size += item.size
+        }
+        return order.map { PickedFolder(id: $0, name: byGroup[$0]!.name, count: byGroup[$0]!.count, size: byGroup[$0]!.size) }
+    }
+
     func addFiles(_ urls: [URL]) {
+        notice = nil
         for url in urls {
             let scoped = url.startAccessingSecurityScopedResource()
             let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey])
             if values?.isDirectory == true {
-                if scoped { url.stopAccessingSecurityScopedResource() }
+                addFolder(url, scoped: scoped)
                 continue
             }
             items.append(PickedItem(url: url, size: Int64(values?.fileSize ?? 0), scoped: scoped))
+        }
+    }
+
+    private func addFolder(_ url: URL, scoped: Bool) {
+        let room = Receiver.maxFiles - items.count
+        do {
+            let entries = try FolderScan.files(in: url, limit: max(room, 0))
+            guard !entries.isEmpty else {
+                if scoped { url.stopAccessingSecurityScopedResource() }
+                notice = NSLocalizedString("send.folder.empty", comment: "")
+                return
+            }
+            let group = UUID()
+            if scoped { folderScopes[group] = url }
+            for e in entries {
+                items.append(PickedItem(url: e.url, size: e.size, scoped: false, path: e.path, group: group))
+            }
+        } catch {
+            if scoped { url.stopAccessingSecurityScopedResource() }
+            notice = String(format: NSLocalizedString("send.folder.too.many %lld", comment: ""), Receiver.maxFiles)
         }
     }
 
@@ -66,53 +122,86 @@ final class SendModel: ObservableObject {
         release(item)
     }
 
+    func removeFolder(_ folder: PickedFolder) {
+        items.removeAll { $0.group == folder.id }
+        folderScopes.removeValue(forKey: folder.id)?.stopAccessingSecurityScopedResource()
+    }
+
     /// Back to an empty list after a finished session.
     func reset() {
         items.forEach(release)
         items = []
+        folderScopes.values.forEach { $0.stopAccessingSecurityScopedResource() }
+        folderScopes = [:]
         stats = nil
         result = nil
+        notice = nil
         phase = .picking
     }
 
+    /// Sends to a receiver whose QR code was scanned.
     func send(to info: PairingInfo) {
-        guard let secret = SessionSecret(base64url: info.key), !items.isEmpty else { return }
+        guard !items.isEmpty else { return }
         task?.cancel()
+        task = Task { await run(info: info) }
+    }
+
+    /// Sends to a nearby iPhone picked from the list: pair first (the receiver approves), then send.
+    func send(to nearby: NearbyBrowser.Peer) {
+        guard !items.isEmpty else { return }
+        task?.cancel()
+        phase = .pairing(nil)
+        let name = DeviceName.current
+        task = Task {
+            do {
+                let info = try await PairingClient.pair(endpoint: nearby.endpoint, myName: name) { [weak self] code in
+                    Task { @MainActor in
+                        if case .pairing = self?.phase { self?.phase = .pairing(code) }
+                    }
+                }
+                await run(info: info)
+            } catch {
+                phase = Task.isCancelled ? .picking : .failed(Self.message(for: error))
+            }
+        }
+    }
+
+    private func run(info: PairingInfo) async {
+        guard let secret = SessionSecret(base64url: info.key) else { return }
         phase = .preparing
         result = nil
         let picked = items
         let name = DeviceName.current
-        task = Task {
-            UIApplication.shared.isIdleTimerDisabled = true
-            defer { UIApplication.shared.isIdleTimerDisabled = false }
-            do {
-                let sendItems = try await Task.detached(priority: .userInitiated) {
-                    try picked.enumerated().map { try SendItem.make(id: $0.offset + 1, url: $0.element.url) }
-                }.value
-                phase = .connecting
-                let sender = Sender(
-                    dial: Net.dialer(to: Net.bonjourEndpoint(service: info.service), secret: secret, timeout: 20),
-                    token: info.token, deviceName: name, items: sendItems,
-                    onPlanned: { [weak self] stats, peer in
-                        Task { @MainActor in
-                            self?.stats = stats
-                            self?.peer = peer.isEmpty ? info.name : peer
-                            self?.phase = .transferring
-                        }
+        UIApplication.shared.isIdleTimerDisabled = true
+        defer { UIApplication.shared.isIdleTimerDisabled = false }
+        do {
+            let sendItems = try await Task.detached(priority: .userInitiated) {
+                try picked.enumerated().map { try SendItem.make(id: $0.offset + 1, url: $0.element.url, path: $0.element.path) }
+            }.value
+            phase = .connecting
+            let sender = Sender(
+                dial: Net.dialer(to: Net.bonjourEndpoint(service: info.service), secret: secret, timeout: 20),
+                token: info.token, deviceName: name, items: sendItems,
+                onPlanned: { [weak self] stats, peer in
+                    Task { @MainActor in
+                        self?.stats = stats
+                        self?.peer = peer.isEmpty ? info.name : peer
+                        self?.phase = .transferring
                     }
-                )
-                result = try await sender.run()
-                phase = .done
-            } catch {
-                phase = Task.isCancelled ? .picking : .failed(Self.message(for: error))
-            }
-            stats = nil
+                }
+            )
+            result = try await sender.run()
+            phase = .done
+        } catch {
+            phase = Task.isCancelled ? .picking : .failed(Self.message(for: error))
         }
+        stats = nil
     }
 
     func cancel() {
         task?.cancel()
         task = nil
+        if case .pairing = phase { phase = .picking }
     }
 
     func backToPicking() {
@@ -125,8 +214,8 @@ final class SendModel: ObservableObject {
 
     static func message(for error: Error) -> String {
         switch error as? TransferError {
-        case .declined:
-            return NSLocalizedString("send.error.declined", comment: "")
+        case .declined(let reason):
+            return NSLocalizedString(reason == "busy" ? "send.error.busy" : "send.error.declined", comment: "")
         case .peer:
             return NSLocalizedString("send.error.code", comment: "")
         case .timeout, .closed:

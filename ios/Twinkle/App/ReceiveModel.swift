@@ -26,10 +26,22 @@ final class ReceiveModel: ObservableObject {
     @Published private(set) var received: [URL] = []
     @Published private(set) var notice: String?
     @Published var incoming: Incoming?
+    /// A nearby iPhone asking to pair (no QR code): its name and the code both screens show.
+    @Published var pairRequest: PairRequest?
+
+    struct PairRequest: Identifiable {
+        let id = UUID()
+        let peer: String
+        let code: String
+    }
 
     private var listener: TransferListener?
     private var receiver: Receiver?
     private var decision: CheckedContinuation<Bool, Never>?
+    private var pairDecision: CheckedContinuation<Bool, Never>?
+    private var pairing: PairingListener?
+    /// Set when the user approved a nearby pairing, so the files that follow are not asked about twice.
+    private var approvedAt: Date?
 
     func start() async {
         stop()
@@ -43,7 +55,9 @@ final class ReceiveModel: ObservableObject {
             let store = try FileReceiveStore.standard()
             var callbacks = Receiver.Callbacks()
             callbacks.onIncoming = { [weak self] manifest, peer in
-                await self?.ask(manifest, peer) ?? false
+                guard let self else { return false }
+                if await self.consumeApproval() { return true }
+                return await self.ask(manifest, peer)
             }
             callbacks.onPlanned = { [weak self] stats, peer in
                 Task { @MainActor in self?.planned(stats, peer) }
@@ -62,8 +76,16 @@ final class ReceiveModel: ObservableObject {
             self.receiver = receiver
             self.listener = listener
             _ = try await listener.start { link in await receiver.admit(link) }
-            qrText = try PairingInfo(service: service, key: secret.base64url, token: token, name: name).encoded()
+            let info = PairingInfo(service: service, key: secret.base64url, token: token, name: name)
+            qrText = try info.encoded()
             phase = .waiting
+            // Nearby list: a failure here only loses the QR-free path, so the QR code keeps working.
+            if let pairing = try? PairingListener(info: info, serviceName: service, displayName: name, ask: { [weak self] peer, code in
+                await self?.askPair(peer, code) ?? false
+            }) {
+                self.pairing = pairing
+                _ = try? await pairing.start()
+            }
         } catch {
             phase = .failed(error.localizedDescription)
         }
@@ -71,6 +93,10 @@ final class ReceiveModel: ObservableObject {
 
     func stop() {
         answer(false)
+        answerPair(false)
+        pairing?.stop()
+        pairing = nil
+        approvedAt = nil
         receiver?.stop()
         listener?.stop()
         receiver = nil
@@ -85,6 +111,26 @@ final class ReceiveModel: ObservableObject {
         decision = nil
         incoming = nil
         pending?.resume(returning: accept)
+    }
+
+    func answerPair(_ accept: Bool) {
+        let pending = pairDecision
+        pairDecision = nil
+        pairRequest = nil
+        if accept { approvedAt = Date() }
+        pending?.resume(returning: accept)
+    }
+
+    private func askPair(_ peer: String, _ code: String) async -> Bool {
+        guard pairDecision == nil else { return false }
+        pairRequest = PairRequest(peer: peer, code: code)
+        return await withCheckedContinuation { pairDecision = $0 }
+    }
+
+    private func consumeApproval() -> Bool {
+        guard let at = approvedAt, Date().timeIntervalSince(at) < 120 else { return false }
+        approvedAt = nil
+        return true
     }
 
     private func ask(_ manifest: TransferManifest, _ peer: String) async -> Bool {
