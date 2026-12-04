@@ -27,8 +27,8 @@ android {
         applicationId = "app.twinkle"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.2.0"
         // Ships the phone-to-phone cable and multi-receiver broadcast to everyone when true. Override with -PshipExperimental=true.
         buildConfigField("boolean", "EXPERIMENTAL_DEFAULT", (project.findProperty("shipExperimental") ?: "false").toString())
     }
@@ -118,11 +118,16 @@ dependencies {
 
 // Website release: builds the direct APK, names it Twinkle-<version>-direct.apk in dist/, and writes dist/version.json
 // with its SHA-256. Upload both: version.json to $updateSite/version.json, the APK to $updateSite/downloads/.
-// Release notes: -PupdateNotesAr="…" -PupdateNotesEn="…"
+// Release notes come from release-notes.json at the project root ({"ar": "…", "en": "…"}, UTF-8): text passed on
+// the Windows command line loses Arabic marks. -PupdateNotesAr / -PupdateNotesEn still override it.
 val directVersionName = android.defaultConfig.versionName!!
 val directVersionCode = android.defaultConfig.versionCode!!
-val updateNotesAr = (project.findProperty("updateNotesAr") ?: "").toString()
-val updateNotesEn = (project.findProperty("updateNotesEn") ?: "").toString()
+val notesFile = rootProject.layout.projectDirectory.file("release-notes.json").asFile
+@Suppress("UNCHECKED_CAST")
+val notesFromFile: Map<String, String> =
+    if (notesFile.isFile) (groovy.json.JsonSlurper().parse(notesFile, "UTF-8") as Map<String, Any?>).mapValues { it.value?.toString() ?: "" } else emptyMap()
+val updateNotesAr = (project.findProperty("updateNotesAr") ?: notesFromFile["ar"] ?: "").toString()
+val updateNotesEn = (project.findProperty("updateNotesEn") ?: notesFromFile["en"] ?: "").toString()
 tasks.register("directUpdateManifest") {
     group = "distribution"
     description = "Builds the website APK and writes dist/version.json for the in-app update check."
@@ -145,7 +150,12 @@ tasks.register("directUpdateManifest") {
             "page" to "$updateSite/ar/download",
             "notes" to linkedMapOf("ar" to updateNotesAr, "en" to updateNotesEn),
         )
-        File(outDir, "version.json").writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(manifest)) + System.lineSeparator())
+        // Arabic written as is (not \u escapes), so the file stays readable and editable.
+        val gen = groovy.json.JsonGenerator.Options().disableUnicodeEscaping().build()
+        fun obj(m: Map<String, Any?>, indent: String): String = m.entries.joinToString(",\n", "{\n", "\n$indent}") { (k, v) ->
+            "$indent  ${gen.toJson(k)}: " + (if (v is Map<*, *>) @Suppress("UNCHECKED_CAST") obj(v as Map<String, Any?>, "$indent  ") else gen.toJson(v))
+        }
+        File(outDir, "version.json").writeText(obj(manifest, "") + "\n", Charsets.UTF_8)
         logger.lifecycle("Wrote ${target.name} and version.json to $outDir")
     }
 }
