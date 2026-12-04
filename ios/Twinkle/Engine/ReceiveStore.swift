@@ -85,8 +85,8 @@ final class FileReceiveStore: ChunkSink, @unchecked Sendable {
             let key = Self.key(for: entry)
             let stateURL = stateDir.appendingPathComponent(key + ".json")
             let partURL = stateDir.appendingPathComponent(key + ".part")
-            let file = (resume ? tryResume(entry, stateURL: stateURL, partURL: partURL) : nil)
-                ?? (try create(entry, stateURL: stateURL, partURL: partURL))
+            let file = try (resume ? tryResume(entry, stateURL: stateURL, partURL: partURL) : nil)
+                ?? create(entry, stateURL: stateURL, partURL: partURL)
             open.withLock { $0[entry.id] = file }
             if !file.isComplete {
                 missing[entry.id] = (0..<file.chunkCount).filter { !file.done[$0] }
