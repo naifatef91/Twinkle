@@ -1,0 +1,172 @@
+import PhotosUI
+import SwiftUI
+
+struct SendView: View {
+    @StateObject private var model = SendModel()
+    @State private var photoSelection: [PhotosPickerItem] = []
+    @State private var showFiles = false
+    @State private var showScanner = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                switch model.phase {
+                case .picking:
+                    pickingSection
+                case .preparing:
+                    ProgressView("send.preparing").padding(.top, 60)
+                case .connecting:
+                    ProgressView("send.connecting").padding(.top, 60)
+                case .transferring:
+                    if let stats = model.stats {
+                        ProgressCard(stats: stats, title: String(format: NSLocalizedString("progress.sending %@", comment: ""), model.peer))
+                    }
+                    KeepOpenNote()
+                case .done:
+                    doneSection
+                case .failed(let message):
+                    ErrorCard(message: message, actionTitle: "send.retry") {
+                        model.backToPicking()
+                        showScanner = true
+                    }
+                }
+            }
+            .padding()
+        }
+        .navigationTitle("send.title")
+        .navigationBarTitleDisplayMode(.inline)
+        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result { model.addFiles(urls) }
+        }
+        .onChange(of: photoSelection) { selection in
+            guard !selection.isEmpty else { return }
+            Task {
+                await model.addPhotos(selection)
+                photoSelection = []
+            }
+        }
+        .sheet(isPresented: $showScanner) {
+            ScannerSheet { info in
+                showScanner = false
+                model.send(to: info)
+            }
+        }
+        .onDisappear { model.cancel() }
+    }
+
+    private var pickingSection: some View {
+        VStack(spacing: 16) {
+            HStack(spacing: 12) {
+                PhotosPicker(selection: $photoSelection, matching: .any(of: [.images, .videos]), photoLibrary: .shared()) {
+                    Label("send.pick.photos", systemImage: "photo.on.rectangle")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                Button {
+                    showFiles = true
+                } label: {
+                    Label("send.pick.files", systemImage: "folder")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+            }
+
+            if model.importing {
+                ProgressView("send.importing")
+            }
+
+            if model.items.isEmpty {
+                Text("send.empty")
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 40)
+            } else {
+                VStack(spacing: 10) {
+                    ForEach(model.items) { item in
+                        HStack {
+                            FileRow(name: item.name, size: item.size)
+                            Button(role: .destructive) {
+                                model.remove(item)
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .accessibilityLabel(Text("common.remove"))
+                        }
+                    }
+                }
+                .padding()
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
+
+                Text("send.summary \(model.items.count) \(Format.bytes(model.totalBytes))")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
+            Button {
+                showScanner = true
+            } label: {
+                BigActionLabel(title: "send.scan", systemImage: "qrcode.viewfinder")
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(model.items.isEmpty || model.importing)
+        }
+    }
+
+    private var doneSection: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 56))
+                .foregroundStyle(.green)
+            Text("send.done.title")
+                .font(.title2.bold())
+            if let result = model.result {
+                Text("send.done.detail \(Format.bytes(result.bytesSent))")
+                if !result.skippedFiles.isEmpty {
+                    Text("send.done.skipped \(result.skippedFiles.count)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                if !result.incompleteFiles.isEmpty {
+                    Text("send.done.incomplete \(result.incompleteFiles.count)")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                }
+            }
+            Button {
+                model.reset()
+            } label: {
+                BigActionLabel(title: "send.again", systemImage: "plus.circle")
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .padding(.top, 40)
+    }
+}
+
+/// Full-screen camera that accepts only Twinkle iPhone pairing codes.
+struct ScannerSheet: View {
+    let onPaired: (PairingInfo) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            QRScannerView(accept: { PairingInfo.decode($0) != nil }) { code in
+                if let info = PairingInfo.decode(code) { onPaired(info) }
+            }
+            .ignoresSafeArea()
+            .overlay(alignment: .bottom) {
+                Text("scan.hint")
+                    .padding()
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(.bottom, 40)
+            }
+            .navigationTitle("scan.title")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("common.cancel") { dismiss() }
+                }
+            }
+        }
+    }
+}

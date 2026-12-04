@@ -1,6 +1,55 @@
 "home.title" = "Twinkle";
-"home.subtitle" = "Move files between iPhones and your computer at full speed, no internet needed.";
+"home.subtitle" = "Move files between iPhones at full speed, no internet needed.";
 "home.send" = "Send";
 "home.receive" = "Receive";
 "home.pc" = "PC mode";
+"home.pc.soon" = "PC mode is coming soon";
 "home.version %@" = "Version %@";
+
+"common.keep.open" = "Keep Twinkle open until the transfer finishes.";
+"common.cancel" = "Cancel";
+"common.remove" = "Remove";
+
+"progress.sending %@" = "Sending to %@";
+"progress.receiving %@" = "Receiving from %@";
+"progress.detail %@ %@ %@" = "%1$@ of %2$@ · %3$@/s";
+
+"receive.title" = "Receive";
+"receive.starting" = "Getting ready…";
+"receive.qr.hint" = "On the sending iPhone, open Twinkle, tap Send, then scan this code.";
+"receive.name %@" = "This device: %@";
+"receive.incoming.title" = "Incoming files";
+"receive.incoming.message %@ %lld %@" = "“%1$@” wants to send %2$lld files (%3$@).";
+"receive.accept" = "Accept";
+"receive.decline" = "Decline";
+"receive.done.title" = "Received files";
+"receive.open.files" = "Open in Files";
+"receive.save.photos" = "Save photos and videos to Photos";
+"receive.saved" = "Saved to Photos.";
+"receive.dropped" = "The transfer was interrupted. Send again and it resumes where it stopped.";
+"receive.incomplete %lld" = "%lld files did not finish. Send again to complete them.";
+"receive.retry" = "Try again";
+
+"send.title" = "Send";
+"send.pick.photos" = "Photos & videos";
+"send.pick.files" = "Files";
+"send.importing" = "Adding photos…";
+"send.empty" = "Choose what to send.";
+"send.summary %lld %@" = "%1$lld files · %2$@";
+"send.scan" = "Scan the receiver's code";
+"send.preparing" = "Preparing files…";
+"send.connecting" = "Connecting to the other device…";
+"send.done.title" = "Sent";
+"send.done.detail %@" = "%@ sent";
+"send.done.skipped %lld" = "Skipped %lld files the receiver already had.";
+"send.done.incomplete %lld" = "%lld files did not finish. Send again to complete them.";
+"send.again" = "Send more files";
+"send.retry" = "Scan the code again";
+"send.error.declined" = "The receiver declined the files.";
+"send.error.unreachable" = "Couldn't reach the other device. Make sure its Receive screen is open and Wi-Fi and Bluetooth are on on both iPhones.";
+"send.error.code" = "This code is no longer valid. Reopen the Receive screen on the other device and scan the new code.";
+
+"scan.title" = "Scan code";
+"scan.hint" = "Point the camera at the code on the receiver's screen";
+"scan.denied" = "Allow camera access for Twinkle in Settings to scan the code.";
+"scan.unavailable" = "The camera isn't available on this device.";

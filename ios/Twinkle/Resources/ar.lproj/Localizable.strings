@@ -1,6 +1,55 @@
 "home.title" = "Twinkle";
-"home.subtitle" = "انقل الملفات بين الآيفون والكمبيوتر بأقصى سرعة، دون إنترنت.";
+"home.subtitle" = "انقل الملفات بين أجهزة الآيفون بأقصى سرعة، دون إنترنت.";
 "home.send" = "إرسال";
 "home.receive" = "استلام";
 "home.pc" = "وضع الكمبيوتر";
+"home.pc.soon" = "وضع الكمبيوتر قريبًا";
 "home.version %@" = "الإصدار %@";
+
+"common.keep.open" = "أبقِ Twinkle مفتوحًا حتى ينتهي النقل.";
+"common.cancel" = "إلغاء";
+"common.remove" = "إزالة";
+
+"progress.sending %@" = "جارٍ الإرسال إلى %@";
+"progress.receiving %@" = "جارٍ الاستلام من %@";
+"progress.detail %@ %@ %@" = "%1$@ من %2$@ · %3$@/ث";
+
+"receive.title" = "استلام";
+"receive.starting" = "جارٍ التجهيز…";
+"receive.qr.hint" = "على الآيفون المرسل افتح Twinkle واضغط «إرسال»، ثم امسح هذا الكود.";
+"receive.name %@" = "اسم هذا الجهاز: %@";
+"receive.incoming.title" = "ملفات واردة";
+"receive.incoming.message %@ %lld %@" = "يريد «%1$@» إرسال %2$lld ملف (%3$@).";
+"receive.accept" = "قبول";
+"receive.decline" = "رفض";
+"receive.done.title" = "الملفات المستلمة";
+"receive.open.files" = "فتح في تطبيق الملفات";
+"receive.save.photos" = "حفظ الصور والفيديو في تطبيق الصور";
+"receive.saved" = "تم الحفظ في الصور.";
+"receive.dropped" = "انقطع النقل. أعد الإرسال وسيُستكمل من حيث توقف.";
+"receive.incomplete %lld" = "لم يكتمل %lld ملف. أعد الإرسال لاستكماله.";
+"receive.retry" = "إعادة المحاولة";
+
+"send.title" = "إرسال";
+"send.pick.photos" = "الصور والفيديو";
+"send.pick.files" = "الملفات";
+"send.importing" = "جارٍ إضافة الصور…";
+"send.empty" = "اختر ما تريد إرساله.";
+"send.summary %lld %@" = "%1$lld ملف · %2$@";
+"send.scan" = "امسح كود المستلم";
+"send.preparing" = "جارٍ تجهيز الملفات…";
+"send.connecting" = "جارٍ الاتصال بالجهاز الآخر…";
+"send.done.title" = "تم الإرسال";
+"send.done.detail %@" = "أُرسل %@";
+"send.done.skipped %lld" = "تُخطّي %lld ملف موجود مسبقًا لدى المستلم.";
+"send.done.incomplete %lld" = "لم يكتمل %lld ملف. أعد الإرسال لاستكماله.";
+"send.again" = "إرسال ملفات أخرى";
+"send.retry" = "امسح الكود مرة أخرى";
+"send.error.declined" = "رفض المستلم الملفات.";
+"send.error.unreachable" = "تعذّر الوصول إلى الجهاز الآخر. تأكد أن شاشة الاستلام مفتوحة عليه، وأن Wi-Fi وBluetooth مفعّلان على الجهازين.";
+"send.error.code" = "الكود لم يعد صالحًا. افتح شاشة الاستلام من جديد على الجهاز الآخر وامسح الكود الجديد.";
+
+"scan.title" = "مسح الكود";
+"scan.hint" = "وجّه الكاميرا إلى الكود على شاشة المستلم";
+"scan.denied" = "اسمح لـ Twinkle باستخدام الكاميرا من الإعدادات لمسح الكود.";
+"scan.unavailable" = "الكاميرا غير متاحة على هذا الجهاز.";
