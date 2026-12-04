@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upd_section">Mises à jour</string>
+    <string name="upd_title">Mise à jour de l’application</string>
+    <string name="upd_idle">Version %1$s · touchez « Vérifier » pour rechercher une mise à jour sur Google Play</string>
+    <string name="upd_checking">Vérification sur Google Play…</string>
+    <string name="upd_uptodate">Vous avez la dernière version (%1$s)</string>
+    <string name="upd_available">Une nouvelle version est disponible sur Google Play</string>
+    <string name="upd_downloading">Téléchargement de la mise à jour… %1$d %%</string>
+    <string name="upd_downloaded">Téléchargement terminé. Touchez « Redémarrer » pour l’installer</string>
+    <string name="upd_not_play">Cette copie n’a pas été installée depuis Google Play : sa mise à jour dépend de la personne qui vous l’a fournie</string>
+    <string name="upd_failed">Impossible de vérifier les mises à jour. Réessayez plus tard</string>
+    <string name="upd_check">Vérifier</string>
+    <string name="upd_update">Mettre à jour</string>
+    <string name="upd_install">Redémarrer</string>
+    <string name="upd_banner_title">Une mise à jour de Twinkle est disponible</string>
+    <string name="upd_banner_version">Version %1$s</string>
+    <string name="upd_later">Plus tard</string>
+</resources>

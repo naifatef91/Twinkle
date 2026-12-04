@@ -217,6 +217,5 @@
     <string name="err_join">Could not join the other phone\'s network. Bring the phones closer and try again.</string>
     <string name="err_unreachable">The other phone did not answer. Make sure its receive screen is still open.</string>
     <string name="err_lost">The connection to the other phone dropped during the transfer.</string>
-    <string name="err_generic">Something went wrong.
-%1$s</string>
+    <string name="err_generic">Something went wrong.\n%1$s</string>
 </resources>

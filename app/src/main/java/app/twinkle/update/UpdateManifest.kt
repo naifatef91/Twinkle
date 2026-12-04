@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
  *   "apk": "https://twinkle.msnit-international.com/downloads/Twinkle-1.2.0-direct.apk",
  *   "sha256": "<64 hex characters of the APK>",
  *   "page": "https://twinkle.msnit-international.com/ar/download",
- *   "notes": { "ar": "…", "en": "…" }
+ *   "notes": { "ar": "…", "en": "…", "fr": "…" }
  * }
  * ```
  *

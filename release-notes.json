@@ -1,4 +1,5 @@
 {
   "ar": "اتصال أثبت في وضع الكمبيوتر حتى عند الخروج من التطبيق أو أثناء مكالمة · التنزيل إلى الكمبيوتر لم يعد يُظهر انقطاعاً وهمياً · تثبيت التطبيقات المستلمة يعمل · إشعار داخل التطبيق عند صدور نسخة جديدة",
-  "en": "Steadier PC mode, even when you leave the app or take a call · Downloads to the computer no longer show false disconnects · Installing received apps works · In-app notice when a new version is out"
+  "en": "Steadier PC mode, even when you leave the app or take a call · Downloads to the computer no longer show false disconnects · Installing received apps works · In-app notice when a new version is out",
+  "fr": "Mode ordinateur plus stable, même quand vous quittez l’application ou pendant un appel · Les téléchargements vers l’ordinateur n’affichent plus de fausses déconnexions · L’installation des applications reçues fonctionne · Avis dans l’application quand une nouvelle version sort"
 }
