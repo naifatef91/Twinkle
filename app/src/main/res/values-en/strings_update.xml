@@ -13,4 +13,7 @@
     <string name="upd_check">Check</string>
     <string name="upd_update">Update</string>
     <string name="upd_install">Restart</string>
+    <string name="upd_banner_title">A Twinkle update is available</string>
+    <string name="upd_banner_version">Version %1$s</string>
+    <string name="upd_later">Later</string>
 </resources>

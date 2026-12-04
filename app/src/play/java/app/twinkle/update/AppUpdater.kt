@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * Google Play in-app updates (flexible flow: the update downloads while the app stays usable, then the
  * user taps once to restart). It only does anything for a build installed from Google Play; for any other
- * install the check reports [UpdateState.NotFromPlay] and nothing else happens. Never runs by itself with
- * network access: a check happens when the user opens the section or taps "Check".
+ * install the check reports [UpdateState.NotFromPlay] and nothing else happens. On launch it asks Play at most
+ * every 12 hours ([checkIfDue]), so the home screen can say when an update is waiting; "Check" always asks.
  */
 object AppUpdater {
     private const val ERROR_APP_NOT_OWNED = -10
@@ -73,6 +73,20 @@ object AppUpdater {
         m.registerListener(listener)
         val started = runCatching { m.startUpdateFlowForResult(i, launcher, AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()) }
         if (started.isFailure || started.getOrNull() != true) _state.value = UpdateState.Failed
+    }
+
+    /** Play shows no release notes here; the card names the version only. */
+    fun available(@Suppress("UNUSED_PARAMETER") lang: String): Pair<String, String?>? = null
+
+    /** Asks Play unless it already did in the last 12 hours (or an update is already found). */
+    fun checkIfDue(ctx: Context) {
+        if (_state.value is UpdateState.Available || _state.value is UpdateState.Downloading || _state.value is UpdateState.Downloaded) return
+        if (UpdatePrefs.due(ctx)) { UpdatePrefs.checked(ctx); check(ctx) }
+    }
+
+    /** "Later" on the home-screen card: hide it until a newer version than this one appears. */
+    fun dismiss(ctx: Context) {
+        (state.value as? UpdateState.Available)?.let { UpdatePrefs.dismiss(ctx, it.versionCode) }
     }
 
     /** Installs the downloaded update and restarts the app. */

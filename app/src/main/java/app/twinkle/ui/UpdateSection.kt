@@ -13,6 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -25,8 +28,61 @@ import app.twinkle.update.AppUpdater
 import app.twinkle.update.UpdateState
 
 /**
- * Settings card for Google Play in-app updates. Nothing is requested until the user taps "Check"; an update
- * that already finished downloading is offered for install the moment the check sees it.
+ * Home-screen card shown when an update is waiting: the version, its notes (website build), and one button that
+ * moves it along (update, then install). "Later" hides it until a newer version than this one appears.
+ */
+@Composable
+fun UpdateBanner(modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val c = MaterialTheme.colorScheme
+    val state by AppUpdater.state.collectAsStateWithLifecycle()
+    var hiddenFor by remember { mutableIntStateOf(app.twinkle.update.UpdatePrefs.dismissedVersion(ctx)) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        if (result.resultCode != android.app.Activity.RESULT_OK) AppUpdater.onFlowDeclined()
+    }
+    val s = state
+    if (s is UpdateState.Available && s.versionCode == hiddenFor) return
+    if (s !is UpdateState.Available && s !is UpdateState.Downloading && s != UpdateState.Downloaded) return
+    val lang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
+    val notes = AppUpdater.available(lang)?.second
+
+    TwinkleCard(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IconBadge(TwinkleIcons.ArrowDown, c.primaryContainer, c.primary, size = 36)
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.upd_banner_title), style = MaterialTheme.typography.titleMedium)
+                    val name = (s as? UpdateState.Available)?.versionName?.takeIf { it.isNotBlank() }
+                    Text(
+                        when (s) {
+                            is UpdateState.Downloading -> stringResource(R.string.upd_downloading, s.percent)
+                            UpdateState.Downloaded -> stringResource(R.string.upd_downloaded)
+                            else -> name?.let { stringResource(R.string.upd_banner_version, it) } ?: stringResource(R.string.upd_available)
+                        },
+                        style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant,
+                    )
+                }
+            }
+            if (s is UpdateState.Available && notes != null) {
+                Text(notes, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 4)
+            }
+            (s as? UpdateState.Downloading)?.let { LinearProgressIndicator(progress = { it.percent / 100f }, modifier = Modifier.fillMaxWidth()) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                if (s is UpdateState.Available) {
+                    TextButton(onClick = { AppUpdater.dismiss(ctx); hiddenFor = s.versionCode }) { Text(stringResource(R.string.upd_later), color = c.onSurfaceVariant) }
+                    TextButton(onClick = { AppUpdater.start(ctx, launcher) }) { Text(stringResource(R.string.upd_update), color = c.primary) }
+                }
+                if (s == UpdateState.Downloaded) {
+                    TextButton(onClick = { AppUpdater.install(ctx) }) { Text(stringResource(R.string.upd_install), color = c.primary) }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Settings card for app updates (Google Play in the Play build, the website in the website build). "Check"
+ * always looks; an update that already finished downloading is offered for install the moment the check sees it.
  */
 @Composable
 fun UpdateCard() {

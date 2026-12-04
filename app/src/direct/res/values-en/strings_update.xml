@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Website build: same keys as main, without "Google Play". -->
+<resources>
+    <string name="upd_idle">Version %1$s · Tap “Check” to look for an update</string>
+    <string name="upd_checking">Looking for an update…</string>
+    <string name="upd_available">A newer version is available</string>
+    <string name="upd_downloaded">Downloaded and verified. Tap “Install”</string>
+    <string name="upd_install">Install</string>
+</resources>
