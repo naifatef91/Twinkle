@@ -1,0 +1,63 @@
+# XcodeGen spec: the .xcodeproj is generated from this file (in CI, or on a Mac with `xcodegen generate`),
+# so the project can be edited from any OS and never needs a committed .xcodeproj.
+name: Twinkle
+options:
+  bundleIdPrefix: app.twinkle
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: ar
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+targets:
+  Twinkle:
+    type: application
+    platform: iOS
+    sources:
+      - path: Twinkle
+      - path: ../app/src/main/assets/pc
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.twinkle
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Twinkle
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Twinkle uses the local network to send files to nearby iPhones and to your computer."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Twinkle uses the camera to scan the pairing QR code."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Twinkle saves received photos and videos to your library."
+    info:
+      path: Twinkle/Info.plist
+      properties:
+        NSBonjourServices:
+          - _twinkle._tcp
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+  TwinkleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: TwinkleTests
+    dependencies:
+      - target: Twinkle
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.twinkle.tests
+schemes:
+  Twinkle:
+    build:
+      targets:
+        Twinkle: all
+        TwinkleTests: [test]
+    test:
+      targets:
+        - TwinkleTests
