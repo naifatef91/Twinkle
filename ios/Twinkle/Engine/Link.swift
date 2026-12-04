@@ -111,9 +111,19 @@ final class NWLink: Link, @unchecked Sendable {
         return buffer
     }
 
+    /// Whatever has arrived, up to `max` bytes; empty at end of stream.
+    func readSome(max: Int) async throws -> Data {
+        let (chunk, _) = try await receive(min: 1, max: max)
+        return chunk ?? Data()
+    }
+
     private func receive(_ count: Int) async throws -> (Data?, Bool) {
+        try await receive(min: count, max: count)
+    }
+
+    private func receive(min: Int, max: Int) async throws -> (Data?, Bool) {
         try await withCheckedThrowingContinuation { cont in
-            connection.receive(minimumIncompleteLength: count, maximumLength: count) { data, _, isComplete, error in
+            connection.receive(minimumIncompleteLength: min, maximumLength: max) { data, _, isComplete, error in
                 if let error, data?.isEmpty ?? true {
                     cont.resume(throwing: error)
                 } else {

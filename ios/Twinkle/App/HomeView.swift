@@ -26,14 +26,12 @@ struct HomeView: View {
                     BigActionLabel(title: "home.receive", systemImage: "arrow.down.circle.fill")
                 }
                 .buttonStyle(.borderedProminent)
-                Button {} label: {
+                NavigationLink {
+                    PcView()
+                } label: {
                     BigActionLabel(title: "home.pc", systemImage: "desktopcomputer")
                 }
                 .buttonStyle(.bordered)
-                .disabled(true)
-                Text("home.pc.soon")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
                 Spacer()
                 Text("home.version \(Bundle.main.shortVersion)")
                     .font(.footnote)

@@ -39,6 +39,8 @@ targets:
       properties:
         NSBonjourServices:
           - _twinkle._tcp
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
   TwinkleTests:

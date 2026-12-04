@@ -138,7 +138,7 @@ final class SendModel: ObservableObject {
     }
 
     /// Writes one picked photo or video to a temporary file the sender can read.
-    private static func export(_ item: PhotosPickerItem, index: Int) async -> URL? {
+    static func export(_ item: PhotosPickerItem, index: Int) async -> URL? {
         if let file = try? await item.loadTransferable(type: PickedFile.self) { return file.url }
         guard let data = try? await item.loadTransferable(type: Data.self) else { return nil }
         let ext = item.supportedContentTypes.first?.preferredFilenameExtension ?? "bin"
