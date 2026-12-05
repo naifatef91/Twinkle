@@ -218,4 +218,5 @@
     <string name="err_unreachable">لم يستجب الهاتف الآخر. تأكد أن صفحة الاستلام ما زالت مفتوحة عليه.</string>
     <string name="err_lost">انقطع الاتصال بالهاتف الآخر أثناء النقل.</string>
     <string name="err_generic">حدث خطأ غير متوقع.\n%1$s</string>
+    <string name="transfer_file_waiting">في الانتظار</string>
 </resources>
