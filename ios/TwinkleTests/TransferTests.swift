@@ -130,6 +130,20 @@ final class TransferTests: XCTestCase {
         XCTAssertEqual(names, ["doc.pdf"])
     }
 
+    /// Many sessions back to back to one receiver, each well inside the dial timeout. A cached TLS
+    /// session being resumed on the next connection used to stall here now and then.
+    func testManySessionsInARowToSameReceiver() async throws {
+        let rig = try await startReceiver(store: try newStore())
+        for n in 1...8 {
+            let url = try makeFile("batch-\(n).bin", size: 50_000 + n)
+            let started = Date()
+            let result = try await send([try SendItem.make(id: 1, url: url)], to: rig)
+            XCTAssertEqual(result.bytesSent, Int64(50_000 + n))
+            XCTAssertLessThan(Date().timeIntervalSince(started), 4, "session \(n) took too long")
+            _ = try await waitForSessions(rig, count: n)
+        }
+    }
+
     func testSameNameDifferentContentGetsNewName() async throws {
         let rig = try await startReceiver(store: try newStore())
         let first = try makeFile("a/note.txt", size: 10)
