@@ -78,8 +78,13 @@ final class NWLink: Link, @unchecked Sendable {
                 case .failed(let error):
                     finish(.failure(error))
                 case .waiting(let error):
-                    // Refused means nobody listens: fail now. Other waits (route not up yet) get the timeout.
-                    if case .posix(let code) = error, code == .ECONNREFUSED {
+                    // Refused means nobody listens, and a TLS error (a wrong key gives "bad MAC") will not fix
+                    // itself on retry: fail now. Network.framework reports both as a wait, not a failure.
+                    // Other waits (route not up yet) get the timeout.
+                    var fatal = false
+                    if case .posix(let code) = error, code == .ECONNREFUSED { fatal = true }
+                    if case .tls = error { fatal = true }
+                    if fatal {
                         finish(.failure(error))
                         connection.cancel()
                     }

@@ -160,10 +160,18 @@ final class TransferTests: XCTestCase {
     func testWrongSecretCannotConnect() async throws {
         let url = try makeFile("x.bin", size: 100)
         let rig = try await startReceiver(store: try newStore())
+        let started = Date()
         do {
             _ = try await send([try SendItem.make(id: 1, url: url)], to: rig, secret: .random())
             XCTFail("a sender without the QR secret must not get through")
-        } catch {}
+        } catch {
+            // A wrong key fails the handshake right away with a TLS error, not after the dial timeout,
+            // and the sender is told to scan the new code.
+            guard let nw = error as? NWError, case .tls = nw else { return XCTFail("expected a TLS error, got \(error)") }
+            let message = await SendModel.message(for: error)
+            XCTAssertEqual(message, NSLocalizedString("send.error.code", comment: ""))
+        }
+        XCTAssertLessThan(Date().timeIntervalSince(started), 4)
         XCTAssertTrue(rig.results.current.isEmpty)
     }
 

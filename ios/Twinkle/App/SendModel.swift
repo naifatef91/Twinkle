@@ -221,6 +221,8 @@ final class SendModel: ObservableObject {
         case .timeout, .closed:
             return NSLocalizedString("send.error.unreachable", comment: "")
         default:
+            // The handshake failed: the receiver's key changed (it reopened its Receive screen).
+            if let nw = error as? NWError, case .tls = nw { return NSLocalizedString("send.error.code", comment: "") }
             if error is NWError { return NSLocalizedString("send.error.unreachable", comment: "") }
             return error.localizedDescription
         }
