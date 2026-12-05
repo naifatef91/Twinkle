@@ -105,14 +105,14 @@ file,transfer,share,send,offline,wifi,photos,video,pc,folder,nearby,local,fast,a
 
 | الحقل | القيمة |
 |---|---|
-| Support URL | مطلوب: صفحة فيها وسيلة تواصل معك (بريد أو نموذج). اختر الصفحة التي تريدها |
-| Marketing URL | اختياري |
-| Privacy Policy URL | `https://naifatef91.github.io/Twinkle/privacy-ios.html` (يعمل بعد دمج الصفحة في `main`، لأن GitHub Pages ينشر من `main/docs`) |
+| Support URL | `https://twinkle.msnit-international.com/en` (أضف البريد `msn.it.supp@gmail.com` في هذه الصفحة، لأن Apple تشترط أن تحتوي صفحة الدعم وسيلة تواصل، والصفحة حاليًا لا تعرضه) |
+| Marketing URL | `https://twinkle.msnit-international.com/en` (اختياري) |
+| Privacy Policy URL | `https://twinkle.msnit-international.com/en/privacy` (للعربية: `/ar/privacy`). الصفحة الحالية تصف نسخة أندرويد فقط، فأضف إليها قسم iPhone من `docs/privacy-ios.html` قبل الإرسال للمراجعة |
 
 ### Copyright
 
 ```
-2026 <اسمك أو اسم جهتك كما في حساب المطوّر>
+2026 msn-international
 ```
 
 ---
@@ -131,7 +131,7 @@ file,transfer,share,send,offline,wifi,photos,video,pc,folder,nearby,local,fast,a
 ## 4. App Review Information (ملاحظات للمراجع)
 
 - Sign-in required: **No**.
-- Contact information: اسمك ورقمك وبريدك (تراها Apple فقط).
+- Contact information: اسمك ورقمك، والبريد `msn.it.supp@gmail.com` (تراها Apple فقط).
 - Notes (يُلصق كما هو):
 
 ```
