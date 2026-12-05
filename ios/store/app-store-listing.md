@@ -177,4 +177,4 @@ The app must stay open during a transfer. The camera is used only to scan the pa
 - وضع الكمبيوتر: HTTP على الشبكة المحلية بلا تشفير، ومحمي برمز PIN.
 - لا توجد خوارزميات تشفير مكتوبة يدويًا أو مكتبات تشفير خارجية؛ كل التشفير من أنظمة Apple نفسها.
 
-بعد أن تقرر الإجابة أخبرني، فأضيف المفتاح `ITSAppUsesNonExemptEncryption` المناسب إلى المشروع ليتوقف السؤال مع كل بناء.
+القرار: التطبيق يستخدم تشفير نظام Apple فقط، فأُضيف `ITSAppUsesNonExemptEncryption = NO` في `ios/project.yml`، ولم يعد App Store Connect يسأل عنه مع كل بناء.

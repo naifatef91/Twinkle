@@ -63,6 +63,8 @@ jobs:
           # The icon must be compiled into the app, or the home screen shows a blank tile.
           plutil -p build/dd/Build/Products/Release-iphoneos/Twinkle.app/Info.plist | grep -q '"AppIcon"' \
             || { echo "AppIcon missing from the built app"; exit 1; }
+          plutil -extract ITSAppUsesNonExemptEncryption raw build/dd/Build/Products/Release-iphoneos/Twinkle.app/Info.plist | grep -qx false \
+            || { echo "ITSAppUsesNonExemptEncryption missing from Info.plist"; exit 1; }
           # Arabic permission prompts (camera, local network, photos).
           test -f build/dd/Build/Products/Release-iphoneos/Twinkle.app/ar.lproj/InfoPlist.strings \
             || { echo "ar.lproj/InfoPlist.strings missing from the built app"; exit 1; }
