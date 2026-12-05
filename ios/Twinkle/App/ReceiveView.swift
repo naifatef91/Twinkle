@@ -4,8 +4,9 @@ struct ReceiveView: View {
     @StateObject private var model: ReceiveModel
     @State private var savedMessage: String?
 
-    init(model: @autoclosure @escaping () -> ReceiveModel = ReceiveModel()) {
-        _model = StateObject(wrappedValue: model())
+    @MainActor
+    init(model: ReceiveModel? = nil) {
+        _model = StateObject(wrappedValue: model ?? ReceiveModel())
     }
 
     var body: some View {

@@ -6,8 +6,9 @@ struct PcView: View {
     @State private var photoSelection: [PhotosPickerItem] = []
     @State private var showFiles = false
 
-    init(model: @autoclosure @escaping () -> PcModel = PcModel()) {
-        _model = StateObject(wrappedValue: model())
+    @MainActor
+    init(model: PcModel? = nil) {
+        _model = StateObject(wrappedValue: model ?? PcModel())
     }
 
     var body: some View {

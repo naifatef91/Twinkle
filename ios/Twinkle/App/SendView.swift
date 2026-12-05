@@ -8,10 +8,10 @@ struct SendView: View {
     @State private var showFiles = false
     @State private var showScanner = false
 
-    init(model: @autoclosure @escaping () -> SendModel = SendModel(),
-         nearby: @autoclosure @escaping () -> NearbyBrowser = NearbyBrowser()) {
-        _model = StateObject(wrappedValue: model())
-        _nearby = StateObject(wrappedValue: nearby())
+    @MainActor
+    init(model: SendModel? = nil, nearby: NearbyBrowser? = nil) {
+        _model = StateObject(wrappedValue: model ?? SendModel())
+        _nearby = StateObject(wrappedValue: nearby ?? NearbyBrowser())
     }
 
     var body: some View {
