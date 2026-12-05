@@ -60,6 +60,7 @@ final class NWLink: Link, @unchecked Sendable {
     /// Starts the connection (outgoing or accepted) and waits until TLS is up.
     func start(timeout: TimeInterval = 15) async throws {
         let once = Locked(false)
+        let lastState = Locked("setup")
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
             let finish: @Sendable (Result<Void, Error>) -> Void = { result in
                 let first = once.withLock { done -> Bool in
@@ -70,6 +71,7 @@ final class NWLink: Link, @unchecked Sendable {
                 if first { cont.resume(with: result) }
             }
             connection.stateUpdateHandler = { [connection] state in
+                lastState.withLock { $0 = "\(state)" }
                 switch state {
                 case .ready:
                     finish(.success(()))
@@ -89,6 +91,11 @@ final class NWLink: Link, @unchecked Sendable {
             }
             connection.start(queue: queue)
             queue.asyncAfter(deadline: .now() + timeout) { [connection] in
+                if !once.current {
+                    // Which step never finished (TCP, TLS, a wait for a route) is the useful part of a timeout.
+                    NSLog("Twinkle: link to %@ timed out after %.0fs in state %@",
+                          "\(connection.endpoint)", timeout, lastState.current)
+                }
                 finish(.failure(TransferError.timeout))
                 if connection.state != .ready { connection.cancel() }
             }

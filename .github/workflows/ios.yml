@@ -12,6 +12,11 @@ on:
       - "app/src/main/assets/pc/**"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
+    inputs:
+      stress:
+        description: "Repeat the transfer tests many times (no TestFlight upload)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -50,6 +55,19 @@ jobs:
             -destination "id=$UDID" \
             -resultBundlePath build/TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+      # Hunts intermittent network failures: runs the loopback transfer tests until one fails.
+      - name: Stress transfer tests
+        if: inputs.stress
+        run: |
+          xcodebuild test \
+            -project Twinkle.xcodeproj -scheme Twinkle \
+            -destination "id=$UDID" \
+            -only-testing:TwinkleTests/TransferTests \
+            -test-iterations 30 -run-tests-until-failure \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/stress.log | grep -E "Twinkle: link|error: -\[|Executed|failed \(" || true
+          ! grep -q "error: -\[" build/stress.log
 
       # App Store screenshots (6.9-inch, Arabic and English) from the Debug-only demo screens.
       - name: Screenshots
@@ -126,7 +144,7 @@ jobs:
   # see ios/README.md for how to create them.
   testflight:
     needs: build
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && !inputs.stress
     runs-on: macos-26
     timeout-minutes: 40
     defaults:
