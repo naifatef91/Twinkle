@@ -22,8 +22,11 @@ final class PcModel: ObservableObject {
         return Date().timeIntervalSince(seen) < 6
     }
 
+    /// Screenshot demo: shows prepared state and never starts the server.
+    var isDemo = false
+
     func start() async {
-        guard server == nil else { return }
+        guard server == nil, !isDemo else { return }
         failure = nil
         do {
             let docs = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
@@ -44,6 +47,7 @@ final class PcModel: ObservableObject {
     }
 
     func stop() {
+        if isDemo { return }
         timer?.invalidate()
         timer = nil
         server?.stop()
@@ -102,3 +106,22 @@ final class PcModel: ObservableObject {
         port == 80 ? "http://\(address.ip)" : "http://\(address.ip):\(port)"
     }
 }
+
+#if DEBUG
+extension PcModel {
+    /// PC mode with a computer signed in, as in the App Store screenshots.
+    static func demoConnected(shared: [(String, Int64)], uploaded: [String]) -> PcModel {
+        let model = PcModel()
+        model.isDemo = true
+        model.running = true
+        model.port = PcServer.defaultPort
+        model.addresses = [PcServer.Address(kind: "wifi", ip: "192.168.1.24")]
+        model.shared = shared.enumerated().map { n, file in
+            PcServer.SharedFile(id: n + 1, url: URL(fileURLWithPath: "/demo/\(file.0)"), name: file.0, size: file.1)
+        }
+        model.snapshot = PcServer.Snapshot(pin: "583014", bytesServed: 1_240_000_000, bytesReceived: 86_000_000,
+                                           lastSeen: .distantFuture, lastClient: "192.168.1.31", uploaded: uploaded)
+        return model
+    }
+}
+#endif

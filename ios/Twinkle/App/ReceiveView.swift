@@ -1,8 +1,12 @@
 import SwiftUI
 
 struct ReceiveView: View {
-    @StateObject private var model = ReceiveModel()
+    @StateObject private var model: ReceiveModel
     @State private var savedMessage: String?
+
+    init(model: @autoclosure @escaping () -> ReceiveModel = ReceiveModel()) {
+        _model = StateObject(wrappedValue: model())
+    }
 
     var body: some View {
         ScrollView {

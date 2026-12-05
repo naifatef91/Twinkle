@@ -5,12 +5,13 @@ final class TransferStats: @unchecked Sendable {
     let files: [FileEntry]
     let skipped: Set<Int>
     let totalBytes: Int64
-    let startedAt = Date()
+    let startedAt: Date
     private let state: Locked<(done: Int64, perFile: [Int: Int64])>
     var streams = 0
 
     /// `prefilled` maps a file id to bytes already present (resume), so progress starts where it left off.
-    init(files: [FileEntry], skipped: Set<Int>, prefilled: [Int: Int64]) {
+    init(files: [FileEntry], skipped: Set<Int>, prefilled: [Int: Int64], startedAt: Date = Date()) {
+        self.startedAt = startedAt
         self.files = files
         self.skipped = skipped
         let wanted = files.filter { !skipped.contains($0.id) }

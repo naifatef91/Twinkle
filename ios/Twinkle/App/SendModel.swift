@@ -266,3 +266,34 @@ struct PickedFile: Transferable {
         return dir
     }
 }
+
+#if DEBUG
+extension SendModel {
+    /// Send screen in a given phase with sample files, as in the App Store screenshots.
+    /// Files: (name, size, folder path); files sharing a folder path show as one folder row.
+    static func demo(files: [(String, Int64, String)], phase: Phase = .picking, peer: String = "",
+                     progress: Double = 0, speed: Double = 0) -> SendModel {
+        let model = SendModel()
+        var groups: [String: UUID] = [:]
+        model.items = files.map { name, size, path in
+            var item = PickedItem(url: URL(fileURLWithPath: "/demo/\(name)"), size: size, scoped: false, path: path)
+            if !path.isEmpty {
+                let root = String(path.split(separator: "/").first ?? "")
+                item.group = groups[root] ?? { let g = UUID(); groups[root] = g; return g }()
+            }
+            return item
+        }
+        model.phase = phase
+        model.peer = peer
+        if phase == .transferring {
+            let entries = model.items.enumerated().map { FileEntry(id: $0.offset + 1, name: $0.element.name, size: $0.element.size) }
+            let total = entries.reduce(0) { $0 + $1.size }
+            let done = Int64(Double(total) * progress)
+            let elapsed = speed > 0 ? Double(done) / speed : 1
+            let stats = TransferStats(files: entries, skipped: [], prefilled: [1: done], startedAt: Date().addingTimeInterval(-elapsed))
+            model.stats = stats
+        }
+        return model
+    }
+}
+#endif

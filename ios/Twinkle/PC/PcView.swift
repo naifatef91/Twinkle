@@ -2,9 +2,13 @@ import PhotosUI
 import SwiftUI
 
 struct PcView: View {
-    @StateObject private var model = PcModel()
+    @StateObject private var model: PcModel
     @State private var photoSelection: [PhotosPickerItem] = []
     @State private var showFiles = false
+
+    init(model: @autoclosure @escaping () -> PcModel = PcModel()) {
+        _model = StateObject(wrappedValue: model())
+    }
 
     var body: some View {
         ScrollView {

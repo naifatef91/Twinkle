@@ -43,7 +43,11 @@ final class ReceiveModel: ObservableObject {
     /// Set when the user approved a nearby pairing, so the files that follow are not asked about twice.
     private var approvedAt: Date?
 
+    /// Screenshot demo: shows prepared state and never opens a listener.
+    var isDemo = false
+
     func start() async {
+        if isDemo { return }
         stop()
         phase = .starting
         notice = nil
@@ -92,6 +96,7 @@ final class ReceiveModel: ObservableObject {
     }
 
     func stop() {
+        if isDemo { return }
         answer(false)
         answerPair(false)
         pairing?.stop()
@@ -168,3 +173,17 @@ final class ReceiveModel: ObservableObject {
 enum DeviceName {
     @MainActor static var current: String { NameSanitizer.displayLabel(UIDevice.current.name) }
 }
+
+#if DEBUG
+extension ReceiveModel {
+    /// Receive screen waiting for a sender, as in the App Store screenshots.
+    static func demoWaiting() -> ReceiveModel {
+        let model = ReceiveModel()
+        model.isDemo = true
+        let info = PairingInfo(service: "Twinkle-4827", key: SessionSecret.random().base64url, token: Net.randomToken(), name: "iPhone")
+        model.qrText = try? info.encoded()
+        model.phase = .waiting
+        return model
+    }
+}
+#endif

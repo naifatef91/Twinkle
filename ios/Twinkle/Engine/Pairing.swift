@@ -214,8 +214,11 @@ final class NearbyBrowser: ObservableObject {
     @Published private(set) var peers: [Peer] = []
     private var browser: NWBrowser?
 
+    /// Screenshot demo: shows prepared peers and never browses.
+    var isDemo = false
+
     func start() {
-        guard browser == nil else { return }
+        guard browser == nil, !isDemo else { return }
         let params = NWParameters()
         params.includePeerToPeer = true
         let browser = NWBrowser(for: .bonjourWithTXTRecord(type: PairingProtocol.bonjourType, domain: nil), using: params)
@@ -241,3 +244,16 @@ final class NearbyBrowser: ObservableObject {
         peers = []
     }
 }
+
+#if DEBUG
+extension NearbyBrowser {
+    static func demo(_ names: [String]) -> NearbyBrowser {
+        let browser = NearbyBrowser()
+        browser.isDemo = true
+        browser.peers = names.enumerated().map { n, name in
+            Peer(id: "demo-\(n)", name: name, endpoint: .hostPort(host: "127.0.0.1", port: 9))
+        }
+        return browser
+    }
+}
+#endif

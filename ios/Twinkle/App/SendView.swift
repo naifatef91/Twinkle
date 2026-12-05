@@ -2,11 +2,17 @@ import PhotosUI
 import SwiftUI
 
 struct SendView: View {
-    @StateObject private var model = SendModel()
-    @StateObject private var nearby = NearbyBrowser()
+    @StateObject private var model: SendModel
+    @StateObject private var nearby: NearbyBrowser
     @State private var photoSelection: [PhotosPickerItem] = []
     @State private var showFiles = false
     @State private var showScanner = false
+
+    init(model: @autoclosure @escaping () -> SendModel = SendModel(),
+         nearby: @autoclosure @escaping () -> NearbyBrowser = NearbyBrowser()) {
+        _model = StateObject(wrappedValue: model())
+        _nearby = StateObject(wrappedValue: nearby())
+    }
 
     var body: some View {
         ScrollView {
