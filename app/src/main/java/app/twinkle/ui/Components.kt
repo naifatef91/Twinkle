@@ -338,7 +338,14 @@ fun SectionLabel(text: String, trailing: String? = null) {
 }
 
 @Composable
-fun FileRow(name: String, trailing: String, fraction: Float, icon: ImageVector, done: Boolean, skipped: Boolean) {
+/**
+ * One file in a transfer: icon, name and [trailing] (percent, size or status) on top, a bar, and for a file still
+ * moving a line under the bar with [detailStart] (amount received of the total) and [detailEnd] (its time left).
+ */
+fun FileRow(
+    name: String, trailing: String, fraction: Float, icon: ImageVector, done: Boolean, skipped: Boolean,
+    detailStart: String? = null, detailEnd: String? = null,
+) {
     val c = MaterialTheme.colorScheme
     val x = MaterialTheme.extras
     val badgeBg = when { skipped -> c.background; done -> x.okSoft; else -> c.primaryContainer }
@@ -355,6 +362,12 @@ fun FileRow(name: String, trailing: String, fraction: Float, icon: ImageVector, 
                 Text(trailing, style = MaterialTheme.typography.bodySmall, color = if (skipped) x.warn else c.onSurfaceVariant)
             }
             ThinProgress(if (skipped || done) 1f else fraction, color = barColor)
+            if (detailStart != null || detailEnd != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(detailStart.orEmpty(), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, maxLines = 1)
+                    Text(detailEnd.orEmpty(), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, maxLines = 1)
+                }
+            }
         }
     }
 }

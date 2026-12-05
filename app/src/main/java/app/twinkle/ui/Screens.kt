@@ -331,6 +331,9 @@ fun TransferView(direction: Direction, peer: String, band: String, snap: Snapsho
         }
 
         val doneCount = snap.files.count { it.skipped || it.done >= it.size }
+        // Each file's own speed, for its time left (several files move at once, one per stream).
+        val rates = remember { FileRates() }
+        remember(snap.elapsedMs) { rates.update(snap.files, snap.elapsedMs) }
         Box(Modifier.padding(horizontal = 24.dp).padding(top = 22.dp, bottom = 8.dp)) {
             SectionLabel(stringResource(R.string.transfer_files), "$doneCount / ${snap.files.size}")
         }
@@ -338,12 +341,24 @@ fun TransferView(direction: Direction, peer: String, band: String, snap: Snapsho
             items(snap.files, key = { it.id }) { f ->
                 val done = !f.skipped && f.size > 0 && f.done >= f.size
                 val frac = if (f.size == 0L) 1f else (f.done.toDouble() / f.size).toFloat()
+                val active = !f.skipped && !done
                 val trailing = when {
                     f.skipped -> stringResource(R.string.transfer_skipped)
                     done -> formatBytes(f.size)
-                    else -> "${formatBytes(f.size)} · ${(frac * 100).toInt()}%"
+                    else -> "${(frac * 100).toInt()}%"
                 }
-                FileRow(f.name, trailing, frac, iconFor(f.name), done, f.skipped)
+                val eta = if (active) rates.etaSec(f) else -1L
+                FileRow(
+                    f.name, trailing, frac, iconFor(f.name), done, f.skipped,
+                    // How much of this file has arrived, and how long it still needs.
+                    detailStart = if (active) "${formatBytes(f.done)} / ${formatBytes(f.size)}" else null,
+                    detailEnd = when {
+                        !active -> null
+                        rates.isWaiting(f) -> stringResource(R.string.transfer_file_waiting)
+                        eta >= 0 -> stringResource(R.string.transfer_eta, formatDuration(eta))
+                        else -> "…"
+                    },
+                )
             }
         }
         Box(Modifier.padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 24.dp)) {

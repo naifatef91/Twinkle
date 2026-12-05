@@ -218,4 +218,5 @@
     <string name="err_unreachable">L’autre téléphone n’a pas répondu. Vérifiez que son écran de réception est toujours ouvert.</string>
     <string name="err_lost">La connexion avec l’autre téléphone a été coupée pendant le transfert.</string>
     <string name="err_generic">Une erreur s’est produite.\n%1$s</string>
+    <string name="transfer_file_waiting">En attente</string>
 </resources>

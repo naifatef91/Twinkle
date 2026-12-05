@@ -218,4 +218,5 @@
     <string name="err_unreachable">The other phone did not answer. Make sure its receive screen is still open.</string>
     <string name="err_lost">The connection to the other phone dropped during the transfer.</string>
     <string name="err_generic">Something went wrong.\n%1$s</string>
+    <string name="transfer_file_waiting">Waiting</string>
 </resources>
