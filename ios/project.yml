@@ -46,6 +46,12 @@ targets:
         UIFileSharingEnabled: true
         ITSAppUsesNonExemptEncryption: false
         LSSupportsOpeningDocumentsInPlace: true
+        UIAppFonts:
+          - ReadexPro.ttf
+          - IBMPlexSansArabic-Regular.ttf
+          - IBMPlexSansArabic-Medium.ttf
+          - IBMPlexSansArabic-SemiBold.ttf
+          - IBMPlexSansArabic-Bold.ttf
   TwinkleTests:
     type: bundle.unit-test
     platform: iOS

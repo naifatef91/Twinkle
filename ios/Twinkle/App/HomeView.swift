@@ -8,57 +8,148 @@ struct HomeView: View {
     }
 }
 
-/// The home buttons, inside whatever navigation stack hosts them.
+/// The home screen, inside whatever navigation stack hosts it.
 struct HomeMenu: View {
     var body: some View {
-        VStack(spacing: 16) {
-            Image("Logo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 88, height: 88)
-                .accessibilityHidden(true)
-            Text("home.title")
-                .font(.largeTitle.bold())
-            Text("home.subtitle")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Spacer().frame(height: 16)
-            NavigationLink {
-                SendView()
-            } label: {
-                BigActionLabel(title: "home.send", systemImage: "arrow.up.circle.fill")
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 10) {
+                    Image("Logo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 36, height: 36)
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .accessibilityHidden(true)
+                    Text("home.title")
+                        .font(Tw.display(20, .semibold, relativeTo: .title3))
+                        .accessibilityAddTraits(.isHeader)
+                }
+                .padding(.top, 8)
+
+                Text("home.headline")
+                    .font(Tw.display(40, .bold, relativeTo: .largeTitle))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 36)
+                Text("home.subtitle")
+                    .font(Tw.body(16, relativeTo: .body))
+                    .foregroundStyle(Tw.muted)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+
+                SectionHeading(title: "home.section.phones")
+                    .padding(.top, 36)
+                    .padding(.bottom, 12)
+                HStack(spacing: 12) {
+                    NavigationLink {
+                        SendView()
+                    } label: {
+                        ActionTile(title: "home.send", hint: "home.send.hint", systemImage: "arrow.up.forward", prominent: true)
+                    }
+                    NavigationLink {
+                        ReceiveView()
+                    } label: {
+                        ActionTile(title: "home.receive", hint: "home.receive.hint", systemImage: "arrow.down.backward", prominent: false)
+                    }
+                }
+                .buttonStyle(TilePressStyle())
+
+                SectionHeading(title: "home.section.pc")
+                    .padding(.top, 28)
+                    .padding(.bottom, 12)
+                NavigationLink {
+                    PcView()
+                } label: {
+                    HStack(spacing: 14) {
+                        IconBadge(systemImage: "desktopcomputer")
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("home.pc")
+                                .font(Tw.display(18, .semibold, relativeTo: .headline))
+                            Text("home.pc.hint")
+                                .font(Tw.body(14, relativeTo: .subheadline))
+                                .foregroundStyle(Tw.muted)
+                                .multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.forward")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Tw.muted)
+                    }
+                    .twSurface()
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(TilePressStyle())
+
+                Text("home.version \(Bundle.main.shortVersion)")
+                    .font(Tw.body(13, relativeTo: .footnote))
+                    .foregroundStyle(Tw.muted.opacity(0.7))
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 40)
             }
-            .buttonStyle(.borderedProminent)
-            NavigationLink {
-                ReceiveView()
-            } label: {
-                BigActionLabel(title: "home.receive", systemImage: "arrow.down.circle.fill")
-            }
-            .buttonStyle(.borderedProminent)
-            NavigationLink {
-                PcView()
-            } label: {
-                BigActionLabel(title: "home.pc", systemImage: "desktopcomputer")
-            }
-            .buttonStyle(.bordered)
-            Spacer()
-            Text("home.version \(Bundle.main.shortVersion)")
-                .font(.footnote)
-                .foregroundStyle(.tertiary)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
         }
-        .padding(24)
+        .twScreen()
+        .toolbar(.hidden, for: .navigationBar)
     }
 }
 
-struct BigActionLabel: View {
+/// One of the two phone-to-phone choices. The send tile carries the star yellow; receive stays quiet.
+private struct ActionTile: View {
     let title: LocalizedStringKey
+    let hint: LocalizedStringKey
     let systemImage: String
+    let prominent: Bool
 
     var body: some View {
-        Label(title, systemImage: systemImage)
-            .font(.title3.weight(.semibold))
-            .frame(maxWidth: .infinity, minHeight: 56)
+        VStack(alignment: .leading, spacing: 0) {
+            Image(systemName: systemImage)
+                .font(.system(size: 20, weight: .bold))
+                .flipsForRightToLeftLayoutDirection(true)
+                .frame(width: 48, height: 48)
+                .background(prominent ? Tw.indigo.opacity(0.12) : Tw.line.opacity(0.6),
+                            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            Spacer(minLength: 28)
+            Text(title)
+                .font(Tw.display(24, .bold, relativeTo: .title2))
+            Text(hint)
+                .font(Tw.body(14, relativeTo: .subheadline))
+                .opacity(prominent ? 0.75 : 1)
+                .foregroundStyle(prominent ? Tw.indigo : Tw.muted)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+        }
+        .foregroundStyle(prominent ? Tw.indigo : Tw.ink)
+        .padding(18)
+        .frame(maxWidth: .infinity, minHeight: 190, alignment: .leading)
+        .background(prominent ? Tw.star : Tw.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            if !prominent {
+                RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Tw.line, lineWidth: 1)
+            }
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+struct IconBadge: View {
+    let systemImage: String
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 18, weight: .semibold))
+            .foregroundStyle(Tw.accent)
+            .frame(width: 48, height: 48)
+            .background(Tw.line.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+/// A press answers the touch with a slight dip; nothing moves on its own.
+private struct TilePressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

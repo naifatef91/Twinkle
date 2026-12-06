@@ -23,14 +23,15 @@ struct SendView: View {
                 case .pairing(let code):
                     pairingSection(code)
                 case .preparing:
-                    ProgressView("send.preparing").padding(.top, 60)
+                    WaitingView(title: "send.preparing")
                 case .connecting:
-                    ProgressView("send.connecting").padding(.top, 60)
+                    WaitingView(title: "send.connecting")
                 case .transferring:
                     if let stats = model.stats {
                         ProgressCard(stats: stats, title: String(format: NSLocalizedString("progress.sending %@", comment: ""), model.peer))
                     }
                     KeepOpenNote()
+                        .padding(.top, 24)
                 case .done:
                     doneSection
                 case .failed(let message):
@@ -40,8 +41,10 @@ struct SendView: View {
                     }
                 }
             }
-            .padding()
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
         }
+        .twScreen()
         .navigationTitle("send.title")
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item, .folder], allowsMultipleSelection: true) { result in
@@ -67,175 +70,207 @@ struct SendView: View {
         }
     }
 
+    private var canSend: Bool { !model.items.isEmpty && !model.importing }
+
     private var pickingSection: some View {
-        VStack(spacing: 16) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
+            PickerButtons {
                 PhotosPicker(selection: $photoSelection, matching: .any(of: [.images, .videos]), photoLibrary: .shared()) {
                     Label("send.pick.photos", systemImage: "photo.on.rectangle")
-                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
-                Button {
-                    showFiles = true
-                } label: {
-                    Label("send.pick.files", systemImage: "folder")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
+                .buttonStyle(.twSecondary)
+            } files: {
+                showFiles = true
             }
 
             if model.importing {
-                ProgressView("send.importing")
+                HStack(spacing: 10) {
+                    ProgressView().tint(Tw.accent)
+                    Text("send.importing")
+                        .font(Tw.body(14, relativeTo: .callout))
+                        .foregroundStyle(Tw.muted)
+                }
             }
 
             if let notice = model.notice {
-                Text(notice)
-                    .font(.callout)
-                    .foregroundStyle(.orange)
+                NoticeText(text: notice)
             }
 
             if model.items.isEmpty {
-                Text("send.empty")
-                    .foregroundStyle(.secondary)
-                    .padding(.vertical, 40)
+                emptyState
             } else {
-                VStack(spacing: 10) {
-                    ForEach(model.folders) { folder in
-                        HStack {
-                            Image(systemName: "folder.fill")
-                                .foregroundStyle(.tint)
-                            VStack(alignment: .leading) {
-                                Text(folder.name).lineLimit(1)
-                                Text("send.folder.detail \(folder.count) \(Format.bytes(folder.size))")
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Button(role: .destructive) {
-                                model.removeFolder(folder)
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundStyle(.secondary)
-                            }
-                            .accessibilityLabel(Text("common.remove"))
-                        }
-                    }
-                    ForEach(model.looseItems) { item in
-                        HStack {
-                            FileRow(name: item.name, size: item.size)
-                            Button(role: .destructive) {
-                                model.remove(item)
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundStyle(.secondary)
-                            }
-                            .accessibilityLabel(Text("common.remove"))
-                        }
-                    }
-                }
-                .padding()
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
-
-                Text("send.summary \(model.items.count) \(Format.bytes(model.totalBytes))")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                selectionList
             }
 
             Button {
                 showScanner = true
             } label: {
-                BigActionLabel(title: "send.scan", systemImage: "qrcode.viewfinder")
+                Label("send.scan", systemImage: "qrcode.viewfinder")
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(model.items.isEmpty || model.importing)
+            .buttonStyle(.twPrimary)
+            .disabled(!canSend)
 
             nearbySection
+                .padding(.top, 8)
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "square.and.arrow.up.on.square")
+                .font(.system(size: 30, weight: .regular))
+                .foregroundStyle(Tw.muted)
+            Text("send.empty")
+                .font(Tw.body(15, relativeTo: .body))
+                .foregroundStyle(Tw.muted)
+        }
+        .frame(maxWidth: .infinity, minHeight: 150)
+        .overlay(
+            RoundedRectangle(cornerRadius: Tw.radius, style: .continuous)
+                .strokeBorder(Tw.line, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+        )
+    }
+
+    private var selectionList: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("send.summary \(model.items.count) \(Format.bytes(model.totalBytes))")
+                    .font(Tw.display(17, .semibold, relativeTo: .headline))
+                Spacer()
+            }
+            VStack(spacing: 0) {
+                let folders = model.folders
+                let loose = model.looseItems
+                ForEach(Array(folders.enumerated()), id: \.element.id) { index, folder in
+                    if index > 0 { RowDivider() }
+                    HStack(spacing: 12) {
+                        Image(systemName: "folder.fill")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(Tw.accent)
+                            .frame(width: 32, height: 32)
+                            .background(Tw.line.opacity(0.5), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(folder.name)
+                                .font(Tw.body(15, .medium, relativeTo: .body))
+                                .lineLimit(1)
+                            Text("send.folder.detail \(folder.count) \(Format.bytes(folder.size))")
+                                .font(Tw.body(13, relativeTo: .footnote))
+                                .foregroundStyle(Tw.muted)
+                        }
+                        Spacer(minLength: 8)
+                        RemoveButton { model.removeFolder(folder) }
+                    }
+                    .padding(.vertical, 6)
+                }
+                ForEach(Array(loose.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 || !folders.isEmpty { RowDivider() }
+                    HStack(spacing: 0) {
+                        FileRow(name: item.name, size: item.size)
+                        RemoveButton { model.remove(item) }
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+            .twSurface(padding: 12)
         }
     }
 
     private var nearbySection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("send.nearby.title")
-                    .font(.headline)
-                Spacer()
+            HStack(spacing: 8) {
+                SectionHeading(title: "send.nearby.title")
                 ProgressView()
+                    .controlSize(.small)
+                    .tint(Tw.muted)
             }
-            if nearby.peers.isEmpty {
-                Text("send.nearby.empty")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            ForEach(nearby.peers) { peer in
-                Button {
-                    model.send(to: peer)
-                } label: {
-                    HStack {
-                        Image(systemName: "iphone")
-                        Text(peer.name)
-                            .lineLimit(1)
-                        Spacer()
-                        Image(systemName: "chevron.forward")
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(minHeight: 44)
+            VStack(spacing: 0) {
+                if nearby.peers.isEmpty {
+                    Text("send.nearby.empty")
+                        .font(Tw.body(14, relativeTo: .footnote))
+                        .foregroundStyle(Tw.muted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 6)
                 }
-                .disabled(model.items.isEmpty || model.importing)
+                ForEach(Array(nearby.peers.enumerated()), id: \.element.id) { index, peer in
+                    if index > 0 { RowDivider() }
+                    Button {
+                        model.send(to: peer)
+                    } label: {
+                        HStack(spacing: 12) {
+                            IconBadge(systemImage: "iphone")
+                            Text(peer.name)
+                                .font(Tw.body(16, .medium, relativeTo: .body))
+                                .foregroundStyle(Tw.ink)
+                                .lineLimit(1)
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.forward")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Tw.muted)
+                        }
+                        .frame(minHeight: 56)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!canSend)
+                    .opacity(canSend ? 1 : 0.45)
+                }
             }
+            .twSurface(padding: 12)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func pairingSection(_ code: String?) -> some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 20) {
             if let code {
                 Text("send.pair.code")
-                    .font(.headline)
-                Text(verbatim: code)
-                    .font(.system(size: 56, weight: .bold, design: .rounded).monospacedDigit())
-                    .environment(\.layoutDirection, .leftToRight)
+                    .font(Tw.display(22, .bold, relativeTo: .title2))
+                DigitTiles(code: code, size: 48)
                 Text("send.pair.hint")
+                    .font(Tw.body(15, relativeTo: .body))
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Tw.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
-                ProgressView("send.connecting")
+                WaitingView(title: "send.connecting")
             }
             Button("common.cancel", role: .cancel) { model.cancel() }
-                .buttonStyle(.bordered)
+                .buttonStyle(.twSecondary)
+                .padding(.top, 8)
         }
-        .padding(.top, 40)
+        .padding(.top, 48)
     }
 
     private var doneSection: some View {
         VStack(spacing: 14) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(.green)
+            DoneMark()
             Text("send.done.title")
-                .font(.title2.bold())
+                .font(Tw.display(28, .bold, relativeTo: .title))
             if let result = model.result {
                 Text("send.done.detail \(Format.bytes(result.bytesSent))")
+                    .font(Tw.body(16, relativeTo: .body))
+                    .foregroundStyle(Tw.muted)
                 if !result.skippedFiles.isEmpty {
                     Text("send.done.skipped \(result.skippedFiles.count)")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .font(Tw.body(14, relativeTo: .footnote))
+                        .foregroundStyle(Tw.muted)
+                        .multilineTextAlignment(.center)
                 }
                 if !result.incompleteFiles.isEmpty {
                     Text("send.done.incomplete \(result.incompleteFiles.count)")
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
+                        .font(Tw.body(14, .medium, relativeTo: .footnote))
+                        .foregroundStyle(Tw.warn)
+                        .multilineTextAlignment(.center)
                 }
             }
             Button {
                 model.reset()
             } label: {
-                BigActionLabel(title: "send.again", systemImage: "plus.circle")
+                Label("send.again", systemImage: "plus")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.twPrimary)
+            .padding(.top, 12)
         }
-        .padding(.top, 40)
+        .padding(.top, 48)
     }
 }
 
@@ -252,8 +287,11 @@ struct ScannerSheet: View {
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
                 Text("scan.hint")
-                    .padding()
-                    .background(.ultraThinMaterial, in: Capsule())
+                    .font(Tw.body(15, .medium, relativeTo: .callout))
+                    .foregroundStyle(Tw.indigo)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .background(Tw.star, in: Capsule())
                     .padding(.bottom, 40)
             }
             .navigationTitle("scan.title")

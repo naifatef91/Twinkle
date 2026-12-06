@@ -14,8 +14,7 @@ struct ReceiveView: View {
             VStack(spacing: 20) {
                 switch model.phase {
                 case .starting:
-                    ProgressView("receive.starting")
-                        .padding(.top, 60)
+                    WaitingView(title: "receive.starting")
                 case .waiting:
                     qrSection
                 case .transferring:
@@ -29,10 +28,7 @@ struct ReceiveView: View {
                 }
 
                 if let notice = model.notice {
-                    Text(notice)
-                        .font(.callout)
-                        .foregroundStyle(.orange)
-                        .multilineTextAlignment(.center)
+                    NoticeText(text: notice)
                 }
 
                 if !model.received.isEmpty {
@@ -40,8 +36,10 @@ struct ReceiveView: View {
                 }
 
                 KeepOpenNote()
+                    .padding(.top, 8)
             }
-            .padding()
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
             .alert(
                 Text("receive.pair.title"),
                 isPresented: Binding(get: { model.pairRequest != nil }, set: { _ in }),
@@ -53,6 +51,7 @@ struct ReceiveView: View {
                 Text("receive.pair.message \(request.peer) \(request.code)")
             }
         }
+        .twScreen()
         .navigationTitle("receive.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.start() }
@@ -69,47 +68,71 @@ struct ReceiveView: View {
         }
     }
 
+    /// The code sits on a white plate so it scans in dark mode too; the device name under it
+    /// is what the sender sees in its nearby list.
     @ViewBuilder
     private var qrSection: some View {
         if let text = model.qrText, let image = QRCode.image(for: text) {
-            VStack(spacing: 16) {
+            VStack(spacing: 18) {
                 Image(uiImage: image)
                     .interpolation(.none)
                     .resizable()
                     .scaledToFit()
-                    .frame(maxWidth: 280)
-                    .padding(16)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
+                    .frame(maxWidth: 264)
+                    .padding(20)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Tw.line, lineWidth: 1))
+                    .accessibilityHidden(true)
+
+                VStack(spacing: 4) {
+                    Text(verbatim: DeviceName.current)
+                        .font(Tw.display(22, .bold, relativeTo: .title2))
+                        .lineLimit(1)
+                    Text("receive.name.caption")
+                        .font(Tw.body(13, relativeTo: .footnote))
+                        .foregroundStyle(Tw.muted)
+                }
+
                 Text("receive.qr.hint")
+                    .font(Tw.body(16, relativeTo: .body))
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
                 Text("receive.nearby.hint")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(Tw.body(14, relativeTo: .footnote))
+                    .foregroundStyle(Tw.muted)
                     .multilineTextAlignment(.center)
-                Text("receive.name \(DeviceName.current)")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.top, 12)
         }
     }
 
     private var receivedSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("receive.done.title")
-                .font(.headline)
-            ForEach(model.received, id: \.self) { url in
-                HStack {
-                    FileRow(name: url.lastPathComponent, size: nil)
-                    ShareLink(item: url) {
-                        Image(systemName: "square.and.arrow.up")
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeading(title: "receive.done.title")
+            VStack(spacing: 0) {
+                ForEach(Array(model.received.enumerated()), id: \.element) { index, url in
+                    if index > 0 { RowDivider() }
+                    HStack(spacing: 0) {
+                        FileRow(name: url.lastPathComponent, size: nil)
+                        ShareLink(item: url) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Tw.accent)
+                                .frame(width: 44, height: 44)
+                        }
                     }
                 }
             }
+            .twSurface(padding: 12)
+
             Button {
                 FilesApp.openReceivedFolder()
             } label: {
                 Label("receive.open.files", systemImage: "folder")
             }
+            .buttonStyle(.twSecondary)
             if model.received.contains(where: PhotoSaver.canSave) {
                 Button {
                     Task {
@@ -119,15 +142,13 @@ struct ReceiveView: View {
                 } label: {
                     Label("receive.save.photos", systemImage: "photo.on.rectangle")
                 }
+                .buttonStyle(.twSecondary)
             }
             if let savedMessage {
-                Text(savedMessage)
-                    .font(.footnote)
-                    .foregroundStyle(.green)
+                Label(savedMessage, systemImage: "checkmark")
+                    .font(Tw.body(14, .medium, relativeTo: .footnote))
+                    .foregroundStyle(Tw.ok)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
     }
 }

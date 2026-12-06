@@ -5,6 +5,7 @@ struct PcView: View {
     @StateObject private var model: PcModel
     @State private var photoSelection: [PhotosPickerItem] = []
     @State private var showFiles = false
+    @State private var copied: String?
 
     @MainActor
     init(model: PcModel? = nil) {
@@ -13,13 +14,13 @@ struct PcView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: 28) {
                 if let failure = model.failure {
                     ErrorCard(message: failure, actionTitle: "receive.retry") {
                         Task { await model.start() }
                     }
                 } else if !model.running {
-                    ProgressView("receive.starting").padding(.top, 60)
+                    WaitingView(title: "receive.starting")
                 } else {
                     connectSection
                     sharedSection
@@ -27,8 +28,10 @@ struct PcView: View {
                     KeepOpenNote()
                 }
             }
-            .padding()
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
         }
+        .twScreen()
         .navigationTitle("pc.title")
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.start() }
@@ -46,139 +49,185 @@ struct PcView: View {
     }
 
     private var connectSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Circle()
-                    .fill(model.connected ? Color.green : Color.secondary.opacity(0.4))
-                    .frame(width: 10, height: 10)
-                if model.connected, let client = model.snapshot.lastClient {
-                    Text("pc.connected \(client)")
-                        .font(.subheadline.weight(.semibold))
-                } else {
-                    Text("pc.waiting")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-            }
+        VStack(alignment: .leading, spacing: 20) {
+            statusLine
 
             if model.addresses.isEmpty {
-                Text("pc.no.network")
-                    .font(.callout)
-                    .foregroundStyle(.orange)
+                NoticeText(text: NSLocalizedString("pc.no.network", comment: ""))
             } else {
-                Text("pc.step.network")
-                    .font(.callout)
-                ForEach(model.addresses, id: \.self) { address in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(address.kind == "hotspot" ? "pc.via.hotspot" : "pc.via.wifi")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        HStack {
-                            Text(verbatim: model.link(for: address))
-                                .font(.title3.monospaced().weight(.semibold))
-                                .textSelection(.enabled)
-                                .environment(\.layoutDirection, .leftToRight)
-                            Spacer()
-                            Button {
-                                UIPasteboard.general.string = model.link(for: address)
-                            } label: {
-                                Image(systemName: "doc.on.doc")
-                            }
-                            .accessibilityLabel(Text("pc.copy"))
+                Step(number: 1, text: "pc.step.network") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(model.addresses, id: \.self) { address in
+                            addressRow(address)
                         }
                     }
                 }
-                Text("pc.step.open")
-                    .font(.callout)
+                Step(number: 2, text: "pc.step.open") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        if let pin = model.snapshot.pin {
+                            DigitTiles(code: pin, size: 34, grouped: pin.count == 6)
+                        } else {
+                            Text(verbatim: "— — —")
+                                .font(Tw.display(34, .semibold, relativeTo: .largeTitle))
+                                .foregroundStyle(Tw.muted)
+                        }
+                        Button {
+                            model.renewPin()
+                        } label: {
+                            Label("pc.pin.renew", systemImage: "arrow.clockwise")
+                                .font(Tw.body(14, .medium, relativeTo: .footnote))
+                        }
+                        .foregroundStyle(Tw.accent)
+                    }
+                }
             }
-
-            Divider()
-            HStack(alignment: .firstTextBaseline) {
-                Text("pc.pin")
-                    .font(.callout)
-                Spacer()
-                Text(verbatim: model.snapshot.pin.map(Self.spaced) ?? "— — —")
-                    .font(.largeTitle.monospacedDigit().bold())
-                    .environment(\.layoutDirection, .leftToRight)
-            }
-            Button("pc.pin.renew") { model.renewPin() }
-                .font(.footnote)
 
             Text("pc.hotspot.hint")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(Tw.body(13, relativeTo: .footnote))
+                .foregroundStyle(Tw.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding()
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    /// Green when a browser has opened the page, quiet grey while waiting.
+    private var statusLine: some View {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(model.connected ? Tw.ok : Tw.muted.opacity(0.5))
+                .frame(width: 10, height: 10)
+            if model.connected, let client = model.snapshot.lastClient {
+                Text("pc.connected \(client)")
+                    .font(Tw.body(15, .semibold, relativeTo: .subheadline))
+                    .foregroundStyle(Tw.ok)
+            } else {
+                Text("pc.waiting")
+                    .font(Tw.body(15, relativeTo: .subheadline))
+                    .foregroundStyle(Tw.muted)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(model.connected ? Tw.ok.opacity(0.12) : Tw.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(model.connected ? .clear : Tw.line, lineWidth: 1))
+    }
+
+    private func addressRow(_ address: PcServer.Address) -> some View {
+        let link = model.link(for: address)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(address.kind == "hotspot" ? "pc.via.hotspot" : "pc.via.wifi")
+                .font(Tw.body(12, .medium, relativeTo: .caption))
+                .foregroundStyle(Tw.muted)
+            HStack(spacing: 8) {
+                Text(verbatim: link)
+                    .font(Tw.display(19, .semibold, relativeTo: .title3))
+                    .foregroundStyle(Tw.accent)
+                    .textSelection(.enabled)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 4)
+                Button {
+                    UIPasteboard.general.string = link
+                    copied = link
+                } label: {
+                    Image(systemName: copied == link ? "checkmark" : "doc.on.doc")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(copied == link ? Tw.ok : Tw.ink)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text("pc.copy"))
+            }
+            .environment(\.layoutDirection, .leftToRight)
+        }
+        .twSurface(padding: 14)
     }
 
     private var sharedSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("pc.shared.title")
-                .font(.headline)
-            HStack(spacing: 12) {
+            SectionHeading(title: "pc.shared.title")
+            PickerButtons {
                 PhotosPicker(selection: $photoSelection, matching: .any(of: [.images, .videos]), photoLibrary: .shared()) {
                     Label("send.pick.photos", systemImage: "photo.on.rectangle")
-                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
-                Button {
-                    showFiles = true
-                } label: {
-                    Label("send.pick.files", systemImage: "folder")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
+                .buttonStyle(.twSecondary)
+            } files: {
+                showFiles = true
             }
-            if model.importing { ProgressView("send.importing") }
+            if model.importing {
+                HStack(spacing: 10) {
+                    ProgressView().tint(Tw.accent)
+                    Text("send.importing")
+                        .font(Tw.body(14, relativeTo: .callout))
+                        .foregroundStyle(Tw.muted)
+                }
+            }
             if model.shared.isEmpty {
                 Text("pc.shared.empty")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            ForEach(model.shared, id: \.id) { file in
-                HStack {
-                    FileRow(name: file.name, size: file.size)
-                    Button(role: .destructive) {
-                        model.unshare(file)
-                    } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    .font(Tw.body(14, relativeTo: .footnote))
+                    .foregroundStyle(Tw.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(model.shared.enumerated()), id: \.element.id) { index, file in
+                        if index > 0 { RowDivider() }
+                        HStack(spacing: 0) {
+                            FileRow(name: file.name, size: file.size)
+                            RemoveButton { model.unshare(file) }
+                        }
+                        .padding(.vertical, 2)
                     }
-                    .accessibilityLabel(Text("common.remove"))
                 }
+                .twSurface(padding: 12)
             }
             if model.snapshot.bytesServed > 0 {
                 Text("pc.served \(Format.bytes(model.snapshot.bytesServed))")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(Tw.body(13, relativeTo: .footnote))
+                    .foregroundStyle(Tw.muted)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var uploadedSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("pc.uploaded.title")
-                .font(.headline)
-            ForEach(Array(model.snapshot.uploaded.reversed().enumerated()), id: \.offset) { _, name in
-                FileRow(name: name, size: nil)
+            SectionHeading(title: "pc.uploaded.title")
+            VStack(spacing: 0) {
+                ForEach(Array(model.snapshot.uploaded.reversed().enumerated()), id: \.offset) { index, name in
+                    if index > 0 { RowDivider() }
+                    FileRow(name: name, size: nil)
+                        .padding(.vertical, 2)
+                }
             }
+            .twSurface(padding: 12)
             Button {
                 FilesApp.openReceivedFolder()
             } label: {
                 Label("receive.open.files", systemImage: "folder")
             }
+            .buttonStyle(.twSecondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
     }
+}
 
-    /// "123456" -> "123 456", easier to read across a desk.
-    private static func spaced(_ pin: String) -> String {
-        guard pin.count == 6 else { return pin }
-        return String(pin.prefix(3)) + " " + String(pin.suffix(3))
+/// One numbered step of connecting a computer: a number badge, the instruction, then its content.
+private struct Step<Content: View>: View {
+    let number: Int
+    let text: LocalizedStringKey
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Text(number, format: .number)
+                .font(Tw.display(15, .bold, relativeTo: .subheadline))
+                .foregroundStyle(Tw.onAccent)
+                .frame(width: 28, height: 28)
+                .background(Tw.accent, in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 12) {
+                Text(text)
+                    .font(Tw.body(16, .medium, relativeTo: .body))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+                content()
+            }
+        }
     }
 }

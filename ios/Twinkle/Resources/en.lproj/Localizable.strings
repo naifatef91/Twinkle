@@ -3,6 +3,12 @@
 "home.send" = "Send";
 "home.receive" = "Receive";
 "home.pc" = "PC mode";
+"home.headline" = "Send any file,\nin a flash.";
+"home.section.phones" = "Between iPhones";
+"home.section.pc" = "With a computer";
+"home.send.hint" = "Pick and share instantly";
+"home.receive.hint" = "Show the receive code";
+"home.pc.hint" = "In the browser, over Wi-Fi or Personal Hotspot";
 "home.version %@" = "Version %@";
 
 "common.keep.open" = "Keep Twinkle open until the transfer finishes.";
@@ -16,7 +22,7 @@
 "receive.title" = "Receive";
 "receive.starting" = "Getting ready…";
 "receive.qr.hint" = "On the sending iPhone, open Twinkle, tap Send, then scan this code.";
-"receive.name %@" = "This device: %@";
+"receive.name.caption" = "This iPhone’s name, as the sender sees it";
 "receive.incoming.title" = "Incoming files";
 "receive.incoming.message %@ %lld %@" = "“%1$@” wants to send %2$lld files (%3$@).";
 "receive.accept" = "Accept";
@@ -57,10 +63,10 @@
 "pc.waiting" = "Waiting for the computer…";
 "pc.connected %@" = "Computer connected (%@)";
 "pc.no.network" = "This iPhone isn't on a network. Join the same Wi-Fi as your computer, or turn on Personal Hotspot and connect the computer to it.";
-"pc.step.network" = "1. Make sure the computer is on the same network, then open this address in its browser:";
+"pc.step.network" = "Make sure the computer is on the same network, then open this address in its browser:";
 "pc.via.wifi" = "Over Wi-Fi";
 "pc.via.hotspot" = "Over Personal Hotspot";
-"pc.step.open" = "2. Enter this PIN on the page.";
+"pc.step.open" = "Enter this PIN on the page.";
 "pc.copy" = "Copy address";
 "pc.pin" = "PIN";
 "pc.pin.renew" = "New PIN";
