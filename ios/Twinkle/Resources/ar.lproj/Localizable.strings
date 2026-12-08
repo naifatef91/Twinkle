@@ -43,6 +43,7 @@
 "send.empty" = "اختر ما تريد إرساله.";
 "send.summary %lld %@" = "%1$lld ملف · %2$@";
 "send.scan" = "امسح كود المستلم";
+"send.scan.needs.files" = "اختر صوراً أو ملفات أولاً، ثم امسح كود المستلم.";
 "send.preparing" = "جارٍ تجهيز الملفات…";
 "send.connecting" = "جارٍ الاتصال بالجهاز الآخر…";
 "send.done.title" = "تم الإرسال";

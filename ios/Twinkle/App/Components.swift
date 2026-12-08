@@ -224,6 +224,8 @@ enum FileKind {
 
 /// A Label whose symbol stays out of VoiceOver: the title already says it, and some symbols were read
 /// out by their raw name ("photo.on.rectangle", "Scan Qr Code") in place of the title.
+/// The whole label is one element named by its title, so the symbol isn't in the accessibility tree at
+/// all; hiding only the image still left it there for some readers.
 struct IconLabel: View {
     let title: LocalizedStringKey
     let systemImage: String
@@ -239,5 +241,7 @@ struct IconLabel: View {
         } icon: {
             Image(systemName: systemImage).accessibilityHidden(true)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
     }
 }

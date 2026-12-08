@@ -43,6 +43,7 @@
 "send.empty" = "Choose what to send.";
 "send.summary %lld %@" = "%1$lld files · %2$@";
 "send.scan" = "Scan the receiver's code";
+"send.scan.needs.files" = "Choose photos or files first, then scan the receiver's code.";
 "send.preparing" = "Preparing files…";
 "send.connecting" = "Connecting to the other device…";
 "send.done.title" = "Sent";

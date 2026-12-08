@@ -109,6 +109,17 @@ struct SendView: View {
             }
             .buttonStyle(.twPrimary)
             .disabled(!canSend)
+            .accessibilityHint(canSend ? Text("") : Text("send.scan.needs.files"))
+
+            // Says why the button above is greyed out: it waits for something to send.
+            if model.items.isEmpty && !model.importing {
+                Text("send.scan.needs.files")
+                    .font(Tw.body(14, relativeTo: .footnote))
+                    .foregroundStyle(Tw.muted)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+                    .accessibilityHidden(true)
+            }
 
             nearbySection
                 .padding(.top, 8)
@@ -126,6 +137,8 @@ struct SendView: View {
                 .foregroundStyle(Tw.muted)
         }
         .frame(maxWidth: .infinity, minHeight: 150)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("send.empty"))
         .overlay(
             RoundedRectangle(cornerRadius: Tw.radius, style: .continuous)
                 .strokeBorder(Tw.line, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))

@@ -85,6 +85,9 @@ struct HomeMenu: View {
                     }
                     .twSurface()
                     .contentShape(Rectangle())
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("home.pc"))
+                    .accessibilityHint(Text("home.pc.hint"))
                 }
                 .buttonStyle(TilePressStyle())
 
@@ -132,6 +135,10 @@ private struct ActionTile: View {
         .foregroundStyle(prominent ? Tw.indigo : Tw.ink)
         .padding(18)
         .frame(maxWidth: .infinity, minHeight: 190, alignment: .leading)
+        // One element, "Send, Pick and share instantly": no arrow symbol read out by its name.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityHint(Text(hint))
         .background(prominent ? Tw.star : Tw.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay {
             if !prominent {
