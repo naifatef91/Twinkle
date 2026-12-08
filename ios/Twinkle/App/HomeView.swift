@@ -68,7 +68,11 @@ struct HomeMenu: View {
                     PcView()
                 } label: {
                     HStack(spacing: 14) {
-                        IconBadge(systemImage: "desktopcomputer")
+                        // At the accessibility sizes the badge and chevron leave too little width, and
+                        // "الكمبيوتر" broke in the middle of the word: the title gets the whole row.
+                        if !typeSize.isAccessibilitySize {
+                            IconBadge(systemImage: "desktopcomputer")
+                        }
                         VStack(alignment: .leading, spacing: 2) {
                             Text("home.pc")
                                 .font(Tw.display(18, .semibold, relativeTo: .headline))
@@ -78,10 +82,12 @@ struct HomeMenu: View {
                                 .multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 8)
-                        Image(systemName: "chevron.forward")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Tw.muted)
-                            .accessibilityHidden(true)
+                        if !typeSize.isAccessibilitySize {
+                            Image(systemName: "chevron.forward")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Tw.muted)
+                                .accessibilityHidden(true)
+                        }
                     }
                     .twSurface()
                     .contentShape(Rectangle())

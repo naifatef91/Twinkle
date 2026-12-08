@@ -102,16 +102,8 @@ struct SendView: View {
                 selectionList
             }
 
-            Button {
-                showScanner = true
-            } label: {
-                IconLabel("send.scan", systemImage: "qrcode.viewfinder")
-            }
-            .buttonStyle(.twPrimary)
-            .disabled(!canSend)
-            .accessibilityHint(canSend ? Text("") : Text("send.scan.needs.files"))
-
-            // Says why the button above is greyed out: it waits for something to send.
+            // Says why the button below is greyed out: it waits for something to send. Above it, not under:
+            // at the largest text sizes a line under the button scrolled out of view.
             if model.items.isEmpty && !model.importing {
                 Text("send.scan.needs.files")
                     .font(Tw.body(14, relativeTo: .footnote))
@@ -120,6 +112,15 @@ struct SendView: View {
                     .multilineTextAlignment(.center)
                     .accessibilityHidden(true)
             }
+
+            Button {
+                showScanner = true
+            } label: {
+                IconLabel("send.scan", systemImage: "qrcode.viewfinder")
+            }
+            .buttonStyle(.twPrimary)
+            .disabled(!canSend)
+            .accessibilityHint(canSend ? Text("") : Text("send.scan.needs.files"))
 
             nearbySection
                 .padding(.top, 8)
