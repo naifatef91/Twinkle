@@ -29,6 +29,7 @@
 "receive.decline" = "Decline";
 "receive.done.title" = "Received files";
 "receive.open.files" = "Open in Files";
+"receive.share" = "Share";
 "receive.save.photos" = "Save photos and videos to Photos";
 "receive.saved" = "Saved to Photos.";
 "receive.dropped" = "The transfer was interrupted. Send again and it resumes where it stopped.";
@@ -58,6 +59,7 @@
 "scan.hint" = "Point the camera at the code on the receiver's screen";
 "scan.denied" = "Allow camera access for Twinkle in Settings to scan the code.";
 "scan.unavailable" = "The camera isn't available on this device.";
+"scan.open.settings" = "Open Settings";
 
 "pc.title" = "PC mode";
 "pc.waiting" = "Waiting for the computer…";
@@ -80,6 +82,7 @@
 "receive.pair.title" = "Connection request";
 "receive.pair.message %@ %@" = "“%1$@” wants to send you files. Make sure its screen shows the code %2$@ before accepting.";
 "send.nearby.title" = "Nearby";
+"send.nearby.searching" = "Looking for nearby devices";
 "send.nearby.empty" = "Open Receive on the other iPhone to see it here.";
 "send.pair.code" = "Confirmation code";
 "send.pair.hint" = "Make sure the other device shows the same code, then tap Accept there.";

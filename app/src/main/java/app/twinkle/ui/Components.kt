@@ -46,6 +46,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -177,11 +179,14 @@ fun InfoBanner(text: String, tone: ChipTone, modifier: Modifier = Modifier) {
 
 /** Themed switch shared by Settings and PC options. */
 @Composable
-fun TwinkleSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
+/** [label] names the switch for screen readers: the row's title, since the switch is tapped on its own. */
+fun TwinkleSwitch(checked: Boolean, label: String? = null, onChange: (Boolean) -> Unit) {
     val c = MaterialTheme.colorScheme
     Switch(
         checked = checked, onCheckedChange = onChange,
-        colors = SwitchDefaults.colors(checkedTrackColor = c.primary, checkedThumbColor = c.onPrimary, uncheckedTrackColor = c.outline, uncheckedThumbColor = c.surface, uncheckedBorderColor = c.outline),
+        modifier = if (label != null) Modifier.semantics { contentDescription = label } else Modifier,
+        // Off: a solid grey thumb on the outline track, so it reads as "off" and not as "disabled".
+        colors = SwitchDefaults.colors(checkedTrackColor = c.primary, checkedThumbColor = c.onPrimary, uncheckedTrackColor = c.surface, uncheckedThumbColor = c.onSurfaceVariant, uncheckedBorderColor = c.onSurfaceVariant),
     )
 }
 

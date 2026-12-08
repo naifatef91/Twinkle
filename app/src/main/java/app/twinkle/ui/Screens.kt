@@ -48,6 +48,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -154,9 +156,13 @@ private fun ReceiveQr(qr: QrPayload?, band: String, onHome: () -> Unit, dropped:
     val bmp = remember(qr) { qr?.let { qrBitmap(it.encode()) } }
     Screen {
         TopBar(stringResource(R.string.home_receive), onBack = onHome)
-        Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        // Scrolls: with large text the network card and the buttons don't fit on a small phone.
+        Column(
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
             Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.receive_scan_hint), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
+            Text(stringResource(R.string.receive_scan_hint), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
             Box(
                 Modifier.fillMaxWidth(0.76f).aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.White).padding(20.dp),
                 contentAlignment = Alignment.Center,
@@ -178,7 +184,7 @@ private fun ReceiveQr(qr: QrPayload?, band: String, onHome: () -> Unit, dropped:
                 }
                 if (band == "2.4GHz") InfoBanner(stringResource(R.string.receive_band_warn), ChipTone.Warn)
             }
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(4.dp))
             if (dropped) {
                 InfoBanner(stringResource(R.string.receive_dropped), ChipTone.Warn)
             } else {

@@ -54,6 +54,8 @@ import app.twinkle.data.ThemeChoice
 import app.twinkle.ui.theme.TwinkleTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.withLatinDigits())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

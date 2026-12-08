@@ -119,13 +119,17 @@ struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
+        // Disabled: a neutral fill with readable muted text, not the faded yellow that looked
+        // broken in dark mode (dark text on a dim olive fill, too little contrast).
         configuration.label
             .font(Tw.body(17, .semibold, relativeTo: .headline))
-            .foregroundStyle(Tw.onAccent)
+            .foregroundStyle(isEnabled ? Tw.onAccent : Tw.muted)
+            .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.horizontal, 16)
-            .background(Tw.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.35)
+            .padding(.vertical, 8)
+            .background(isEnabled ? Tw.accent : Tw.line, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .opacity(isEnabled && configuration.isPressed ? 0.8 : 1)
     }
 }
 
@@ -136,8 +140,10 @@ struct SecondaryButtonStyle: ButtonStyle {
         configuration.label
             .font(Tw.body(15, .medium, relativeTo: .callout))
             .foregroundStyle(Tw.ink)
+            .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: 48)
             .padding(.horizontal, 12)
+            .padding(.vertical, 6)
             .background(configuration.isPressed ? Tw.line : Tw.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Tw.line, lineWidth: 1))
             .opacity(isEnabled ? 1 : 0.4)

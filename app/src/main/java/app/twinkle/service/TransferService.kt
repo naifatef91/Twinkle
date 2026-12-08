@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.wifi.WifiManager
 import android.os.PowerManager
+import app.twinkle.ui.withLatinDigits
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
@@ -31,6 +32,8 @@ import kotlinx.coroutines.launch
  * progress into the notification. The engine itself lives in [TransferController].
  */
 class TransferService : LifecycleService() {
+    // Notification text uses the same Western digits as the app's screens.
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.withLatinDigits())
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
     private var wifiPerfLock: WifiManager.WifiLock? = null

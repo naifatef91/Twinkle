@@ -1,5 +1,16 @@
 import SwiftUI
 
+extension Locale {
+    /// The user's locale with Western digits. The app already writes sizes, speeds, codes and the version
+    /// with them; under Arabic, counts in localized text came out in Arabic-Indic digits next to them
+    /// ("١ ملف" beside "1"). Language and right-to-left layout stay as they are.
+    static var latinDigits: Locale {
+        var components = Locale.Components(locale: .current)
+        components.numberingSystem = "latn"
+        return Locale(components: components)
+    }
+}
+
 @main
 struct TwinkleApp: App {
     init() {
@@ -20,6 +31,7 @@ struct TwinkleApp: App {
                 #endif
             }
             .tint(Tw.accent)
+            .environment(\.locale, .latinDigits)
         }
     }
 }

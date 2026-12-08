@@ -74,8 +74,10 @@ struct PcView: View {
                         Button {
                             model.renewPin()
                         } label: {
-                            Label("pc.pin.renew", systemImage: "arrow.clockwise")
+                            IconLabel("pc.pin.renew", systemImage: "arrow.clockwise")
                                 .font(Tw.body(14, .medium, relativeTo: .footnote))
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
                         }
                         .foregroundStyle(Tw.accent)
                     }
@@ -146,7 +148,7 @@ struct PcView: View {
             SectionHeading(title: "pc.shared.title")
             PickerButtons {
                 PhotosPicker(selection: $photoSelection, matching: .any(of: [.images, .videos]), photoLibrary: .shared()) {
-                    Label("send.pick.photos", systemImage: "photo.on.rectangle")
+                    IconLabel("send.pick.photos", systemImage: "photo.on.rectangle")
                 }
                 .buttonStyle(.twSecondary)
             } files: {
@@ -200,7 +202,7 @@ struct PcView: View {
             Button {
                 FilesApp.openReceivedFolder()
             } label: {
-                Label("receive.open.files", systemImage: "folder")
+                IconLabel("receive.open.files", systemImage: "folder")
             }
             .buttonStyle(.twSecondary)
         }

@@ -60,7 +60,7 @@ struct ThinBar: View {
 
 struct KeepOpenNote: View {
     var body: some View {
-        Label("common.keep.open", systemImage: "iphone")
+        IconLabel("common.keep.open", systemImage: "iphone")
             .font(Tw.body(13, relativeTo: .footnote))
             .foregroundStyle(Tw.muted)
             .frame(maxWidth: .infinity)
@@ -75,7 +75,7 @@ struct NoticeText: View {
         Label {
             Text(text)
         } icon: {
-            Image(systemName: "exclamationmark.circle.fill")
+            Image(systemName: "exclamationmark.circle.fill").accessibilityHidden(true)
         }
         .font(Tw.body(14, .medium, relativeTo: .callout))
         .foregroundStyle(Tw.warn)
@@ -147,6 +147,7 @@ struct FileRow: View {
                 .foregroundStyle(Tw.muted)
                 .frame(width: 32, height: 32)
                 .background(Tw.line.opacity(0.5), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .accessibilityHidden(true)
             Text(name)
                 .font(Tw.body(15, relativeTo: .body))
                 .lineLimit(1)
@@ -191,12 +192,15 @@ struct RowDivider: View {
 struct PickerButtons<Photos: View>: View {
     @ViewBuilder let photos: () -> Photos
     let files: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 12) {
+        // Stacked at the accessibility text sizes: side by side, the labels broke letter by letter.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             photos()
             Button(action: files) {
-                Label("send.pick.files", systemImage: "folder")
+                IconLabel("send.pick.files", systemImage: "folder")
             }
             .buttonStyle(.twSecondary)
         }
@@ -214,6 +218,26 @@ enum FileKind {
         case "zip", "rar", "7z", "tar", "gz": return "doc.zipper"
         case "xls", "xlsx", "csv", "numbers": return "tablecells"
         default: return "doc"
+        }
+    }
+}
+
+/// A Label whose symbol stays out of VoiceOver: the title already says it, and some symbols were read
+/// out by their raw name ("photo.on.rectangle", "Scan Qr Code") in place of the title.
+struct IconLabel: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+
+    init(_ title: LocalizedStringKey, systemImage: String) {
+        self.title = title
+        self.systemImage = systemImage
+    }
+
+    var body: some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(systemName: systemImage).accessibilityHidden(true)
         }
     }
 }

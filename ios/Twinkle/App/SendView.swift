@@ -76,7 +76,7 @@ struct SendView: View {
         VStack(alignment: .leading, spacing: 16) {
             PickerButtons {
                 PhotosPicker(selection: $photoSelection, matching: .any(of: [.images, .videos]), photoLibrary: .shared()) {
-                    Label("send.pick.photos", systemImage: "photo.on.rectangle")
+                    IconLabel("send.pick.photos", systemImage: "photo.on.rectangle")
                 }
                 .buttonStyle(.twSecondary)
             } files: {
@@ -105,7 +105,7 @@ struct SendView: View {
             Button {
                 showScanner = true
             } label: {
-                Label("send.scan", systemImage: "qrcode.viewfinder")
+                IconLabel("send.scan", systemImage: "qrcode.viewfinder")
             }
             .buttonStyle(.twPrimary)
             .disabled(!canSend)
@@ -120,6 +120,7 @@ struct SendView: View {
             Image(systemName: "square.and.arrow.up.on.square")
                 .font(.system(size: 30, weight: .regular))
                 .foregroundStyle(Tw.muted)
+                .accessibilityHidden(true)
             Text("send.empty")
                 .font(Tw.body(15, relativeTo: .body))
                 .foregroundStyle(Tw.muted)
@@ -149,6 +150,7 @@ struct SendView: View {
                             .foregroundStyle(Tw.accent)
                             .frame(width: 32, height: 32)
                             .background(Tw.line.opacity(0.5), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(folder.name)
                                 .font(Tw.body(15, .medium, relativeTo: .body))
@@ -182,6 +184,7 @@ struct SendView: View {
                 ProgressView()
                     .controlSize(.small)
                     .tint(Tw.muted)
+                    .accessibilityLabel(Text("send.nearby.searching"))
             }
             VStack(spacing: 0) {
                 if nearby.peers.isEmpty {
@@ -206,6 +209,7 @@ struct SendView: View {
                             Image(systemName: "chevron.forward")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(Tw.muted)
+                                .accessibilityHidden(true)
                         }
                         .frame(minHeight: 56)
                         .contentShape(Rectangle())
@@ -265,7 +269,7 @@ struct SendView: View {
             Button {
                 model.reset()
             } label: {
-                Label("send.again", systemImage: "plus")
+                IconLabel("send.again", systemImage: "plus")
             }
             .buttonStyle(.twPrimary)
             .padding(.top, 12)
@@ -278,29 +282,36 @@ struct SendView: View {
 struct ScannerSheet: View {
     let onPaired: (PairingInfo) -> Void
     @Environment(\.dismiss) private var dismiss
+    /// No camera to scan with: the "point the camera" hint would contradict the message on screen.
+    @State private var blocked = false
 
     var body: some View {
         NavigationStack {
-            QRScannerView(accept: { PairingInfo.decode($0) != nil }) { code in
+            QRScannerView(accept: { PairingInfo.decode($0) != nil }, onBlocked: { blocked = true }) { code in
                 if let info = PairingInfo.decode(code) { onPaired(info) }
             }
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
-                Text("scan.hint")
-                    .font(Tw.body(15, .medium, relativeTo: .callout))
-                    .foregroundStyle(Tw.indigo)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 12)
-                    .background(Tw.star, in: Capsule())
-                    .padding(.bottom, 40)
+                if !blocked { scanHint }
             }
             .navigationTitle("scan.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("common.cancel") { dismiss() }
+                        .frame(minWidth: 44, minHeight: 44)
                 }
             }
         }
+    }
+
+    private var scanHint: some View {
+        Text("scan.hint")
+            .font(Tw.body(15, .medium, relativeTo: .callout))
+            .foregroundStyle(Tw.indigo)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .background(Tw.star, in: Capsule())
+            .padding(.bottom, 40)
     }
 }

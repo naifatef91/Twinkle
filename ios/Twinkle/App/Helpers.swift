@@ -60,12 +60,15 @@ enum FilesApp {
 /// Camera QR scanner. Calls `onCode` once with the first code `accept` approves.
 struct QRScannerView: UIViewControllerRepresentable {
     var accept: (String) -> Bool
+    /// Called when there is no camera to scan with (access denied, or no camera), so the sheet can hide its aiming hint.
+    var onBlocked: () -> Void = {}
     var onCode: (String) -> Void
 
     func makeUIViewController(context: Context) -> ScannerController {
         let controller = ScannerController()
         controller.accept = accept
         controller.onCode = onCode
+        controller.onBlocked = onBlocked
         return controller
     }
 
@@ -75,6 +78,7 @@ struct QRScannerView: UIViewControllerRepresentable {
 final class ScannerController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
     var accept: ((String) -> Bool)?
     var onCode: ((String) -> Void)?
+    var onBlocked: (() -> Void)?
     private let session = AVCaptureSession()
     private var preview: AVCaptureVideoPreviewLayer?
     private var delivered = false
@@ -84,7 +88,7 @@ final class ScannerController: UIViewController, AVCaptureMetadataOutputObjectsD
         view.backgroundColor = .black
         AVCaptureDevice.requestAccess(for: .video) { granted in
             DispatchQueue.main.async {
-                if granted { self.configure() } else { self.showMessage(NSLocalizedString("scan.denied", comment: "")) }
+                if granted { self.configure() } else { self.showMessage(NSLocalizedString("scan.denied", comment: ""), openSettings: true) }
             }
         }
     }
@@ -132,18 +136,41 @@ final class ScannerController: UIViewController, AVCaptureMetadataOutputObjectsD
         onCode?(code)
     }
 
-    private func showMessage(_ text: String) {
+    /// The message in place of the camera. When access was denied, a button opens Twinkle's page in Settings,
+    /// so the user isn't left on a black screen with Cancel as the only way out.
+    private func showMessage(_ text: String, openSettings: Bool = false) {
+        onBlocked?()
         let label = UILabel()
         label.text = text
         label.textColor = .white
+        label.font = .preferredFont(forTextStyle: .body)
+        label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0
         label.textAlignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(label)
+
+        let stack = UIStackView(arrangedSubviews: [label])
+        stack.axis = .vertical
+        stack.spacing = 20
+        stack.alignment = .center
+        if openSettings {
+            var config = UIButton.Configuration.filled()
+            config.title = NSLocalizedString("scan.open.settings", comment: "")
+            config.cornerStyle = .large
+            config.baseBackgroundColor = UIColor(Tw.accent)
+            config.baseForegroundColor = UIColor(Tw.onAccent)
+            config.contentInsets = NSDirectionalEdgeInsets(top: 14, leading: 24, bottom: 14, trailing: 24)
+            let button = UIButton(configuration: config, primaryAction: UIAction { _ in
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            })
+            button.titleLabel?.adjustsFontForContentSizeCategory = true
+            stack.addArrangedSubview(button)
+        }
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
         NSLayoutConstraint.activate([
-            label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            label.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
         ])
     }
 }

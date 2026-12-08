@@ -10,6 +10,8 @@ struct HomeView: View {
 
 /// The home screen, inside whatever navigation stack hosts it.
 struct HomeMenu: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -29,6 +31,8 @@ struct HomeMenu: View {
                 Text("home.headline")
                     .font(Tw.display(40, .bold, relativeTo: .largeTitle))
                     .fixedSize(horizontal: false, vertical: true)
+                    // Already 40 pt: past this size it fills the screen and hides Send and Receive below the fold.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .padding(.top, 36)
                 Text("home.subtitle")
                     .font(Tw.body(16, relativeTo: .body))
@@ -40,7 +44,10 @@ struct HomeMenu: View {
                 SectionHeading(title: "home.section.phones")
                     .padding(.top, 36)
                     .padding(.bottom, 12)
-                HStack(spacing: 12) {
+                // Side by side, or one above the other at the accessibility text sizes, where two
+                // half-width tiles would break "إرسال" in the middle of the word.
+                let tiles = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                tiles {
                     NavigationLink {
                         SendView()
                     } label: {
@@ -74,6 +81,7 @@ struct HomeMenu: View {
                         Image(systemName: "chevron.forward")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(Tw.muted)
+                            .accessibilityHidden(true)
                     }
                     .twSurface()
                     .contentShape(Rectangle())
@@ -106,6 +114,7 @@ private struct ActionTile: View {
             Image(systemName: systemImage)
                 .font(.system(size: 20, weight: .bold))
                 .flipsForRightToLeftLayoutDirection(true)
+                .accessibilityHidden(true)
                 .frame(width: 48, height: 48)
                 .background(prominent ? Tw.indigo.opacity(0.12) : Tw.line.opacity(0.6),
                             in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -141,6 +150,8 @@ struct IconBadge: View {
             .foregroundStyle(Tw.accent)
             .frame(width: 48, height: 48)
             .background(Tw.line.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            // Decoration next to a label that says the same thing: VoiceOver would read the symbol's name.
+            .accessibilityHidden(true)
     }
 }
 

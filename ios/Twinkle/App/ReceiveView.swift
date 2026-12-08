@@ -122,6 +122,7 @@ struct ReceiveView: View {
                                 .foregroundStyle(Tw.accent)
                                 .frame(width: 44, height: 44)
                         }
+                        .accessibilityLabel(Text("receive.share"))
                     }
                 }
             }
@@ -130,7 +131,7 @@ struct ReceiveView: View {
             Button {
                 FilesApp.openReceivedFolder()
             } label: {
-                Label("receive.open.files", systemImage: "folder")
+                IconLabel("receive.open.files", systemImage: "folder")
             }
             .buttonStyle(.twSecondary)
             if model.received.contains(where: PhotoSaver.canSave) {
@@ -140,7 +141,7 @@ struct ReceiveView: View {
                         savedMessage = saved > 0 ? NSLocalizedString("receive.saved", comment: "") : nil
                     }
                 } label: {
-                    Label("receive.save.photos", systemImage: "photo.on.rectangle")
+                    IconLabel("receive.save.photos", systemImage: "photo.on.rectangle")
                 }
                 .buttonStyle(.twSecondary)
             }

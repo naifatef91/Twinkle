@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -94,13 +95,18 @@ fun UpdateCard() {
         if (result.resultCode != android.app.Activity.RESULT_OK) AppUpdater.onFlowDeclined()
     }
 
+    // A failed background check (offline at launch) is not the user's problem: show it, in red, only
+    // after they tapped "Check" here themselves. Until then the card stays neutral.
+    var userChecked by remember { mutableStateOf(false) }
+    val shown = if (state == UpdateState.Failed && !userChecked) UpdateState.Idle else state
+
     TwinkleCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.upd_title), style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        when (val s = state) {
+                        when (val s = shown) {
                             UpdateState.Idle -> stringResource(R.string.upd_idle, BuildConfig.VERSION_NAME)
                             UpdateState.Checking -> stringResource(R.string.upd_checking)
                             UpdateState.UpToDate -> stringResource(R.string.upd_uptodate, BuildConfig.VERSION_NAME)
@@ -110,12 +116,12 @@ fun UpdateCard() {
                             UpdateState.NotFromPlay -> stringResource(R.string.upd_not_play)
                             UpdateState.Failed -> stringResource(R.string.upd_failed)
                         },
-                        style = MaterialTheme.typography.bodySmall, color = if (state == UpdateState.Failed) c.error else c.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall, color = if (shown == UpdateState.Failed) c.error else c.onSurfaceVariant,
                     )
                 }
                 when (state) {
                     UpdateState.Idle, UpdateState.UpToDate, UpdateState.Failed, UpdateState.NotFromPlay ->
-                        TextButton(onClick = { AppUpdater.check(ctx) }) { Text(stringResource(R.string.upd_check), color = c.primary) }
+                        TextButton(onClick = { userChecked = true; AppUpdater.check(ctx) }) { Text(stringResource(R.string.upd_check), color = c.primary) }
                     is UpdateState.Available ->
                         TextButton(onClick = { AppUpdater.start(ctx, launcher) }) { Text(stringResource(R.string.upd_update), color = c.primary) }
                     UpdateState.Downloaded ->

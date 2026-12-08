@@ -221,7 +221,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                             Text(
                                 s.deviceName,
                                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.primary,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 140.dp),
+                                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp),
                             )
                             Icon(EditIcon, contentDescription = stringResource(R.string.settings_name_edit), tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         }
@@ -236,15 +236,15 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                 TwinkleCard(Modifier.fillMaxWidth()) {
                     Column {
                         SettingRow(stringResource(R.string.settings_auto_accept), stringResource(R.string.settings_auto_accept_hint), onClick = { settings.update { it.copy(autoAcceptTrusted = !it.autoAcceptTrusted) } }) {
-                            TwinkleSwitch(s.autoAcceptTrusted) { v -> settings.update { it.copy(autoAcceptTrusted = v) } }
+                            TwinkleSwitch(s.autoAcceptTrusted, stringResource(R.string.settings_auto_accept)) { v -> settings.update { it.copy(autoAcceptTrusted = v) } }
                         }
                         HorizontalDivider(color = c.outline)
                         SettingRow(stringResource(R.string.settings_skip), stringResource(R.string.settings_skip_hint), onClick = { settings.update { it.copy(skipExisting = !it.skipExisting) } }) {
-                            TwinkleSwitch(s.skipExisting) { v -> settings.update { it.copy(skipExisting = v) } }
+                            TwinkleSwitch(s.skipExisting, stringResource(R.string.settings_skip)) { v -> settings.update { it.copy(skipExisting = v) } }
                         }
                         HorizontalDivider(color = c.outline)
                         SettingRow(stringResource(R.string.settings_5ghz), stringResource(R.string.settings_5ghz_hint), onClick = { settings.update { it.copy(prefer5GHz = !it.prefer5GHz) } }) {
-                            TwinkleSwitch(s.prefer5GHz) { v -> settings.update { it.copy(prefer5GHz = v) } }
+                            TwinkleSwitch(s.prefer5GHz, stringResource(R.string.settings_5ghz)) { v -> settings.update { it.copy(prefer5GHz = v) } }
                         }
                         HorizontalDivider(color = c.outline)
                         SettingRow(stringResource(R.string.settings_disk_writers), stringResource(R.string.settings_disk_writers_hint)) {
@@ -264,7 +264,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                         }
                         HorizontalDivider(color = c.outline)
                         SettingRow(stringResource(R.string.settings_benchmark), stringResource(R.string.settings_benchmark_hint), onClick = { settings.update { it.copy(benchmarkPlain = !it.benchmarkPlain) } }) {
-                            TwinkleSwitch(s.benchmarkPlain) { v -> settings.update { it.copy(benchmarkPlain = v) } }
+                            TwinkleSwitch(s.benchmarkPlain, stringResource(R.string.settings_benchmark)) { v -> settings.update { it.copy(benchmarkPlain = v) } }
                         }
                     }
                 }
@@ -342,7 +342,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                 item {
                     TwinkleCard(Modifier.fillMaxWidth()) {
                         SettingRow(stringResource(R.string.dev_experimental), stringResource(R.string.dev_experimental_hint), onClick = { if (!FeatureFlags.shippedToEveryone) settings.update { it.copy(experimental = !it.experimental) } }) {
-                            TwinkleSwitch(s.experimental || FeatureFlags.shippedToEveryone) { on -> if (!FeatureFlags.shippedToEveryone) settings.update { it.copy(experimental = on) } }
+                            TwinkleSwitch(s.experimental || FeatureFlags.shippedToEveryone, stringResource(R.string.dev_experimental)) { on -> if (!FeatureFlags.shippedToEveryone) settings.update { it.copy(experimental = on) } }
                         }
                     }
                 }
@@ -410,7 +410,7 @@ private fun SettingRow(title: String, subtitle: String?, mono: Boolean = false, 
     val base = if (onClick != null) Modifier.fillMaxWidth().clickable(onClick = onClick) else Modifier.fillMaxWidth()
     Row(base.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, fontFamily = if (mono) FontFamily.Monospace else null)
         }
         trailing()
@@ -426,7 +426,7 @@ private fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect:
         options.forEach { (value, label) ->
             val on = value == selected
             Box(
-                Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp)).background(if (on) c.surface else c.background)
+                Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(if (on) c.surface else c.background)
                     .selectable(selected = on, role = Role.RadioButton) { onSelect(value) }
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center,
