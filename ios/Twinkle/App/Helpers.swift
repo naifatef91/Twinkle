@@ -7,7 +7,8 @@ import UniformTypeIdentifiers
 
 enum Format {
     static func bytes(_ count: Int64) -> String {
-        ByteCountFormatter.string(fromByteCount: count, countStyle: .file)
+        // Western digits, like every other number in the app (ByteCountFormatter follows the device's digits).
+        count.formatted(.byteCount(style: .file).locale(.latinDigits))
     }
 
     static func speed(_ bytesPerSecond: Double) -> String {

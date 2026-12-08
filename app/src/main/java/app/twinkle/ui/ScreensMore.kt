@@ -349,7 +349,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             }
             item {
                 Text(
-                    stringResource(R.string.settings_about),
+                    stringResource(R.string.settings_about, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                 )

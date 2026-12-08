@@ -86,7 +86,7 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="settings_about">Twinkle 0.1.0</string>
+    <string name="settings_about">Twinkle %1$s</string>
     <string name="settings_name_dialog_title">Change device name</string>
     <string name="settings_name_edit">Edit</string>
     <string name="save">Save</string>
