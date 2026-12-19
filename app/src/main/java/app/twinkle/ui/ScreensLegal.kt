@@ -44,6 +44,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
         LegalBody(R.string.privacy_intro)
         LegalSection(R.string.privacy_s1_title, R.string.privacy_s1_body)
         LegalSection(R.string.privacy_s2_title, R.string.privacy_s2_body)
+        LegalSection(R.string.privacy_upd_title, R.string.privacy_upd_body)
         LegalSection(R.string.privacy_s3_title, R.string.privacy_s3_body)
         LegalSection(R.string.privacy_s4_title, R.string.privacy_s4_body)
         LegalSection(R.string.privacy_s5_title, R.string.privacy_s5_body)
