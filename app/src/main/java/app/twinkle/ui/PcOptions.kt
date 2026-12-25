@@ -70,7 +70,7 @@ fun PcOptions(band: String) {
                 Text(stringResource(R.string.pc_use_5ghz), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.pc_use_5ghz_hint), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
-            TwinkleSwitch(prefs.pc5GHz) { on -> settings.update { it.copy(pc5GHz = on) }; PcSession.restart(ctx) }
+            TwinkleSwitch(prefs.pc5GHz, stringResource(R.string.pc_use_5ghz)) { on -> settings.update { it.copy(pc5GHz = on) }; PcSession.restart(ctx) }
         }
         TextButton(onClick = { editing = true }) { Text(stringResource(R.string.pc_change_password)) }
     }

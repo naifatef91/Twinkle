@@ -86,7 +86,7 @@
     <string name="theme_system">النظام</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
-    <string name="settings_about">Twinkle 0.1.0</string>
+    <string name="settings_about">Twinkle %1$s</string>
     <string name="settings_name_dialog_title">تغيير اسم الجهاز</string>
     <string name="settings_name_edit">تعديل</string>
     <string name="save">حفظ</string>

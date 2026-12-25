@@ -381,4 +381,4 @@ private fun PcStat(icon: androidx.compose.ui.graphics.vector.ImageVector, value:
  * Wraps [s] in a left-to-right isolate: in the Arabic layout "678 742" would otherwise be laid out as "742 678",
  * while the line keeps its right-hand alignment.
  */
-private fun ltr(s: String) = "⁦$s⁩"
+private fun ltr(s: String) = "\u2066$s\u2069"
