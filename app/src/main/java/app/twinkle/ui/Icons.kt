@@ -52,10 +52,11 @@ object TwinkleIcons {
     val Bolt: ImageVector by lazy { stroke("bolt") { fill("M13 2 5 14h6l-1 8 8-12h-6l1-8Z") } }
     val ArrowUp: ImageVector by lazy { stroke("up") { line("M12 19V5"); line("M5 12l7-7 7 7") } }
     val ArrowDown: ImageVector by lazy { stroke("down") { line("M12 5v14"); line("M19 12l-7 7-7-7") } }
-    val Back: ImageVector by lazy { stroke("back", autoMirror = true) { line("M9 6l6 6-6 6") } }
+    // Drawn for left-to-right; autoMirror flips them in Arabic (back points right there).
+    val Back: ImageVector by lazy { stroke("back", autoMirror = true) { line("M15 6l-6 6 6 6") } }
     val ArrowUpRight: ImageVector by lazy { stroke("upright", autoMirror = true) { line("M7 17L17 7"); line("M9 7h8v8") } }
     val ArrowDownLeft: ImageVector by lazy { stroke("downleft", autoMirror = true) { line("M17 7L7 17"); line("M15 17H7V9") } }
-    val Next: ImageVector by lazy { stroke("next", autoMirror = true) { line("M15 6l-6 6 6 6") } }
+    val Next: ImageVector by lazy { stroke("next", autoMirror = true) { line("M9 6l6 6-6 6") } }
     val Copy: ImageVector by lazy { stroke("copy") { line("M8 8h12v12H8Z"); line("M16 8V4H4v12h4") } }
     val Refresh: ImageVector by lazy { stroke("refresh") { line("M20 12C20 16.4 16.4 20 12 20C7.6 20 4 16.4 4 12C4 7.6 7.6 4 12 4C14.5 4 16.7 5.1 18.2 6.9"); line("M19 2.5v4.8h-4.8") } }
     val Bluetooth: ImageVector by lazy { stroke("bluetooth") { line("M7 7l10 10-5 5V2l5 5L7 17") } }

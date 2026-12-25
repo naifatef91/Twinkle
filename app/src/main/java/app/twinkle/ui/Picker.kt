@@ -198,8 +198,9 @@ fun PickerScreen(onBack: () -> Unit, onDone: (List<PickedFile>) -> Unit, doneLab
                     Spinner(stringResource(R.string.pick_loading))
                 }
                 items.isEmpty() -> Empty(stringResource(if (tab == Tab.DOCS) R.string.pick_docs_hint else if (isMediaTab(tab)) R.string.pick_media_hint else R.string.pick_empty)) {
-                    if (tab == Tab.DOCS) TextButton(onClick = { pickDocs.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.pick_browse)) }
-                    else if (isMediaTab(tab)) TextButton(onClick = { launchPicker(tab) }) { Text(stringResource(R.string.pick_choose)) }
+                    // Outlined buttons, not bare text: testers did not see "Choose" as something to tap.
+                    if (tab == Tab.DOCS) TwinkleButton(stringResource(R.string.pick_browse), { pickDocs.launch(arrayOf("*/*")) }, kind = ButtonKind.Outlined, height = 48, fillWidth = false)
+                    else if (isMediaTab(tab)) TwinkleButton(stringResource(R.string.pick_choose), { launchPicker(tab) }, kind = ButtonKind.Outlined, height = 48, fillWidth = false)
                 }
                 tab == Tab.IMAGES || tab == Tab.VIDEOS -> MediaGrid(items, selected.value, ::toggle)
                 else -> FileList(items, selected.value, ::toggle)

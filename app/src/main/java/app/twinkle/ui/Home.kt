@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -104,14 +107,15 @@ fun HomeScreen(
         Spacer(Modifier.height(22.dp))
         SectionLabel(stringResource(R.string.home_phones))
         Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Both cards take the taller one's height when large text makes a hint wrap.
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ActionCard(
                 title = stringResource(R.string.home_send), hint = stringResource(R.string.home_send_hint2),
-                icon = TwinkleIcons.ArrowUpRight, bg = c.primary, fg = c.onPrimary, onClick = onSend, modifier = Modifier.weight(1f),
+                icon = TwinkleIcons.ArrowUpRight, bg = c.primary, fg = c.onPrimary, onClick = onSend, modifier = Modifier.weight(1f).fillMaxHeight(),
             )
             ActionCard(
                 title = stringResource(R.string.home_receive), hint = stringResource(R.string.home_receive_hint2),
-                icon = TwinkleIcons.ArrowDownLeft, bg = c.surface, fg = c.onSurface, onClick = onReceive, modifier = Modifier.weight(1f), outlined = true,
+                icon = TwinkleIcons.ArrowDownLeft, bg = c.surface, fg = c.onSurface, onClick = onReceive, modifier = Modifier.weight(1f).fillMaxHeight(), outlined = true,
             )
         }
         if (cableEnabled) {
@@ -158,8 +162,8 @@ private fun OptionRow(title: String, hint: String, icon: ImageVector, onClick: (
         ) {
             IconBadge(icon, c.primaryContainer, c.primary)
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(hint, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(hint, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
             Icon(TwinkleIcons.Next, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
         }
@@ -173,7 +177,7 @@ private fun ActionCard(
 ) {
     val c = MaterialTheme.colorScheme
     Column(
-        modifier.height(118.dp).clip(RoundedCornerShape(20.dp)).background(bg)
+        modifier.heightIn(min = 118.dp).clip(RoundedCornerShape(20.dp)).background(bg)
             .then(if (outlined) Modifier.border(1.dp, c.outline, RoundedCornerShape(20.dp)) else Modifier)
             .clickable(role = Role.Button, onClick = onClick).padding(16.dp),
         verticalArrangement = Arrangement.SpaceBetween,
@@ -184,7 +188,8 @@ private fun ActionCard(
         ) { Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(20.dp)) }
         Column {
             Text(title, style = MaterialTheme.typography.titleMedium, color = fg, fontWeight = FontWeight.SemiBold)
-            Text(hint, style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Wraps instead of cutting: large text sizes need two or three lines here.
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = 0.9f))
         }
     }
 }

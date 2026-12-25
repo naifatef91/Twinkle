@@ -46,6 +46,14 @@ class FileRatesTest {
         assertEquals(15L, r.etaSec(f(1, 10 * MB))) // 90 MB at 6 MB/s
     }
 
+    /** The transfer screen feeds the same snapshot again whenever it recomposes. */
+    @Test fun repeatingASnapshotChangesNothing() {
+        val r = FileRates()
+        r.update(listOf(f(1, 0)), 0)
+        repeat(3) { r.update(listOf(f(1, 10 * MB)), 1000) }
+        assertEquals(9L, r.etaSec(f(1, 10 * MB))) // 90 MB left at 10 MB/s
+    }
+
     @Test fun finishedAndSkippedFilesAreForgotten() {
         val r = FileRates()
         r.update(listOf(f(1, 0, size = 4 * MB)), 0)
