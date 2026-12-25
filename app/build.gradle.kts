@@ -1,4 +1,5 @@
 import java.io.File
+import java.net.URI
 import java.security.MessageDigest
 import java.util.Properties
 
@@ -117,7 +118,8 @@ dependencies {
 }
 
 // Website release: builds the direct APK, names it Twinkle-<version>-direct.apk in dist/, and writes dist/version.json
-// with its SHA-256. Upload both: version.json to $updateSite/version.json, the APK to $updateSite/downloads/.
+// with its SHA-256. Publish the APK from the website's admin panel (Releases): the site reads the version from the APK and
+// serves its own version.json, so dist/version.json is only a local record. Load release-notes.json there too.
 // Release notes come from release-notes.json at the project root ({"ar": "…", "en": "…"}, UTF-8): text passed on
 // the Windows command line loses Arabic marks. -PupdateNotesAr / -PupdateNotesEn still override it.
 val directVersionName = android.defaultConfig.versionName!!
@@ -129,10 +131,91 @@ val notesFromFile: Map<String, String> =
 val updateNotesAr = (project.findProperty("updateNotesAr") ?: notesFromFile["ar"] ?: "").toString()
 val updateNotesEn = (project.findProperty("updateNotesEn") ?: notesFromFile["en"] ?: "").toString()
 val updateNotesFr = (project.findProperty("updateNotesFr") ?: notesFromFile["fr"] ?: "").toString()
+// Release-notes check, run before every website release (and on its own: ./gradlew :app:checkReleaseNotes).
+// Users read these notes in the app and on the site, so a typo ships to everyone. The check fails when:
+//  - ar, en or fr is missing or empty, or is written in the wrong script;
+//  - a language is over 500 characters (Google Play's "What's new" limit);
+//  - a word appears that the app has never used before (a likely typo): check its spelling, then add it to
+//    release/approved-words.txt so the check accepts it from then on;
+//  - versionCode is not higher than the one the website serves now (skipped with a warning when offline).
+val approvedWordsFile = rootProject.layout.projectDirectory.file("release/approved-words.txt").asFile
+tasks.register("checkReleaseNotes") {
+    group = "verification"
+    description = "Checks release-notes.json before a website release: languages, length, unknown words, versionCode."
+    inputs.files(notesFile, approvedWordsFile).optional()
+    doLast {
+        val problems = mutableListOf<String>()
+        val notes = mapOf("ar" to updateNotesAr, "en" to updateNotesEn, "fr" to updateNotesFr)
+        val arabic = Regex("[\\u0600-\\u06FF]")
+
+        if (!notesFile.isFile) problems += "release-notes.json is missing at the project root"
+        for ((lang, text) in notes) {
+            when {
+                text.isBlank() -> problems += "$lang: notes are empty"
+                lang == "ar" && !arabic.containsMatchIn(text) -> problems += "ar: notes contain no Arabic"
+                lang != "ar" && arabic.containsMatchIn(text) -> problems += "$lang: notes contain Arabic letters"
+            }
+            if (text.length > 500) problems += "$lang: ${text.length} characters, Google Play allows 500"
+        }
+
+        // Words the app already uses: every string resource, the docs (spec, store listing, policy), and words approved before.
+        fun normalize(w: String): String = w.lowercase()
+            .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "") // Arabic marks and tatweel
+            .replace(Regex("[أإآ]"), "ا").replace('ى', 'ي').replace('ة', 'ه')
+        val arPrefixes = listOf("وبال", "وال", "بال", "فال", "كال", "لل", "ال", "و", "ف", "ب", "ل", "ك", "س")
+        val latinSuffixes = listOf("ements", "ement", "ments", "ment", "ings", "ing", "ies", "ied", "ées", "és", "ée", "es", "ed", "ly", "er", "ez", "ent", "s", "x", "e", "é")
+        val arSuffixes = listOf("هما", "كما", "ها", "هم", "كم", "نا", "ات", "ون", "ين", "ان", "ه", "ي", "ك", "ا")
+        fun forms(word: String): Set<String> {
+            val w = normalize(word)
+            if (!arabic.containsMatchIn(w)) {
+                // English and French: also try the word without a common ending (plural, tense, -ly …).
+                val out = mutableSetOf(w)
+                for (s in latinSuffixes) if (w.endsWith(s) && w.length - s.length >= 3) out += w.removeSuffix(s)
+                return out
+            }
+            val out = mutableSetOf(w)
+            for (p in arPrefixes) if (w.startsWith(p) && w.length - p.length >= 2) out += w.removePrefix(p)
+            for (base in out.toList()) for (s in arSuffixes) if (base.endsWith(s) && base.length - s.length >= 2) out += base.removeSuffix(s)
+            return out
+        }
+        val wordRegex = Regex("[\\p{L}\\u064B-\\u065F\\u0670\\u0640]+")
+        fun words(text: String) = wordRegex.findAll(text).map { it.value }.filter { it.length >= 2 }
+        val sources = fileTree("src") { include("*/res/values*/strings*.xml") }.files +
+            rootProject.fileTree("docs") { include("**/*.md", "**/*.html", "**/*.txt") }.files +
+            listOfNotNull(approvedWordsFile.takeIf { it.isFile })
+        val known = sources.flatMap { f ->
+            // Skip comment lines in the approved list; drop XML tags and escapes so "\n" or "<b>" never count as words.
+            val text = f.readLines(Charsets.UTF_8).filterNot { f == approvedWordsFile && it.trimStart().startsWith("#") }.joinToString("\n")
+            words(text.replace(Regex("<[^>]+>"), " ").replace(Regex("\\\\[nt'\"]"), " ")).toList()
+        }.flatMap { forms(it) }.toSet()
+        for ((lang, text) in notes) {
+            val unknown = words(text).filter { w -> forms(w).none { it in known } }.distinct().toList()
+            if (unknown.isNotEmpty()) problems += "$lang: words never used in the app before, check their spelling: " +
+                unknown.joinToString("، ") + "\n    If they are correct, add them to release/approved-words.txt (one per line)."
+        }
+
+        // versionCode must go up, or the app on users' phones never sees the update.
+        try {
+            val conn = URI("$updateSite/version.json").toURL().openConnection()
+            conn.connectTimeout = 5000
+            conn.readTimeout = 5000
+            val live = (groovy.json.JsonSlurper().parse(conn.getInputStream(), "UTF-8") as Map<*, *>)["versionCode"]?.toString()?.toIntOrNull()
+            if (live != null && directVersionCode <= live) problems += "versionCode is $directVersionCode, but the website already serves $live: raise versionCode in app/build.gradle.kts"
+            else logger.lifecycle("versionCode $directVersionCode is newer than the website's ${live ?: "(none)"}")
+        } catch (e: Exception) {
+            logger.warn("Could not read $updateSite/version.json (${e.javaClass.simpleName}); versionCode was not compared")
+        }
+
+        if (problems.isNotEmpty()) throw GradleException("Release notes are not ready:\n  - " + problems.joinToString("\n  - "))
+        for ((lang, text) in notes) logger.lifecycle("[$lang] $text")
+        logger.lifecycle("Release notes OK. Read them once more above before publishing.")
+    }
+}
+
 tasks.register("directUpdateManifest") {
     group = "distribution"
     description = "Builds the website APK and writes dist/version.json for the in-app update check."
-    dependsOn("assembleDirectRelease")
+    dependsOn("checkReleaseNotes", "assembleDirectRelease")
     val outDir = rootProject.layout.projectDirectory.dir("dist").asFile
     val apkDir = layout.buildDirectory.dir("outputs/apk/direct/release")
     doLast {

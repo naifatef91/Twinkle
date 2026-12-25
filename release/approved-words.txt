@@ -1,0 +1,17 @@
+# Words checked by hand and accepted in release notes, one per line.
+# checkReleaseNotes (app/build.gradle.kts) flags any word the app has never used before, to catch typos
+# such as «تميكن» for «تمكين». When it flags a word you spelled correctly, add it here.
+
+# 1.2.0 (versionCode 4)
+أثبت
+الخروج
+انقطاعاً
+وهمياً
+صدور
+Steadier
+even
+call
+stable
+appel
+fausses
+déconnexions
